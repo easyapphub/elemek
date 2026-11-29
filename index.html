@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Elemleltár</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔋%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#14202b; --muted:#5d6b78; --line:#d6dce2;
+  --accent:#1f5fff; --accent-ink:#ffffff; --ok:#1a8f5a;
+  --low:#c8261a; --low-bg:#fdecea; --low-line:#f3b3ad;
+  --radius:10px;
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1419; --surface:#161e26; --ink:#e8edf2; --muted:#93a0ad; --line:#27323c;
+    --accent:#6b97ff; --accent-ink:#0b1220; --ok:#3ec28a;
+    --low:#ff7468; --low-bg:#2a1816; --low-line:#5a2b27;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:1.9rem;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:800}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:800}
+.stat span{color:var(--muted);font-size:.85rem}
+.stat.alert b{color:var(--low)}
+
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  background:var(--low-bg);border:1px solid var(--low-line);color:var(--low);border-radius:var(--radius);
+  padding:11px 14px;margin-bottom:14px;cursor:pointer;font-weight:600}
+.banner small{font-weight:500;opacity:.85}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.search{flex:1 1 200px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.toggle{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:10px 12px;cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--low);width:16px;height:16px;margin:0}
+
+.group{margin-top:22px}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.group-head h2{margin:0;font-size:1.05rem;font-weight:700}
+.group-head span{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+
+.row{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"gauge name qty" "act act act";
+  gap:8px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-left:5px solid var(--ok);border-radius:var(--radius);padding:12px 14px}
+.row.low{background:var(--low-bg);border-color:var(--low-line);border-left-color:var(--low)}
+.gauge{grid-area:gauge;position:relative;width:46px;height:22px;border:2px solid var(--muted);border-radius:5px;padding:2px}
+.gauge::after{content:"";position:absolute;right:-6px;top:5px;width:4px;height:8px;background:var(--muted);border-radius:0 2px 2px 0}
+.gauge i{display:block;height:100%;background:var(--ok);border-radius:2px;min-width:0}
+.row.low .gauge{border-color:var(--low)}
+.row.low .gauge::after{background:var(--low)}
+.row.low .gauge i{background:var(--low)}
+.name{grid-area:name;min-width:0}
+.name strong{font-size:1.08rem;font-weight:700;overflow-wrap:anywhere}
+.name .note{display:block;color:var(--muted);font-size:.85rem}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:700;
+  background:var(--low);color:#fff;vertical-align:middle}
+@media (prefers-color-scheme:dark){.tag{color:#1a0b09}}
+.qty{grid-area:qty;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qty b{font-size:2rem;line-height:1;font-weight:800;letter-spacing:-.02em}
+.qty small{color:var(--muted);margin-left:4px}
+.row.low .qty b{color:var(--low)}
+.act{grid-area:act;display:flex;gap:8px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;cursor:pointer;
+  font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--low);border-color:var(--low-line)}
+.btn.ghost{background:transparent}
+.act .btn.use{flex:1}
+.act .btn.buy{flex:1}
+.act .btn.icon{flex:0 0 44px;padding:0}
+.row .btn{background:var(--surface)}
+.row .btn.use{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row .btn.use:disabled{background:var(--surface);color:var(--ink);border-color:var(--line)}
+
+.empty{text-align:center;color:var(--muted);padding:36px 12px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);margin-top:22px}
+.list .empty{margin-top:0;padding:22px 12px}
+
+.history{margin-top:38px;border-top:2px solid var(--line);padding-top:4px}
+.hsec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 2px 8px;flex-wrap:wrap}
+.hsec-head h2{margin:0;font-size:1.05rem;font-weight:700}
+.hint{color:var(--muted);font-size:.88rem;margin:0 2px 8px}
+.hrow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"main act" "meta meta";gap:4px 12px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--radius);padding:12px 14px}
+.hrow.done{border-left-color:var(--muted)}
+.hrow .main{grid-area:main;min-width:0}
+.hrow .main strong{font-weight:700;overflow-wrap:anywhere}
+.hrow .main span{color:var(--muted);margin-left:8px}
+.hrow .meta{grid-area:meta;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.hrow .meta b{color:var(--ink);font-weight:700}
+.hrow .btn{min-height:40px;padding:6px 12px}
+.hrow .act .btn.icon{flex:0 0 40px;padding:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid var(--line);color:var(--muted);margin-left:8px;vertical-align:middle}
+.pill.dead{color:var(--low);border-color:var(--low-line)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.avg{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.avg th,.avg td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.92rem;white-space:nowrap}
+.avg th{color:var(--muted);font-weight:600}
+.avg tr:last-child td{border-bottom:0}
+.avg td:last-child,.avg th:last-child{text-align:right}
+
+.fab{position:fixed;right:16px;bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:50px;border-radius:99px;padding:0 20px}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(8,12,16,.55)}
+dialog h3{margin:0 0 4px;font-size:1.2rem}
+dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.stepper{display:flex;gap:8px;margin-bottom:10px}
+.stepper input{flex:1;text-align:center;font-size:1.4rem;font-weight:700;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.stepper .btn{flex:0 0 52px;font-size:1.3rem;padding:0}
+.chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chips .btn{min-height:38px;padding:6px 14px}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dlg-actions .spacer{margin-right:auto}
+.dlg-section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 14px;border-radius:10px;display:none;gap:14px;align-items:center;z-index:10;max-width:calc(100vw - 24px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#toast.show{display:flex}
+#toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
+
+@media (min-width:640px){
+  .row{grid-template-columns:auto 1fr auto auto;grid-template-areas:"gauge name qty act"}
+  .act{width:auto}
+  .act .btn.use,.act .btn.buy{flex:none}
+  .qty{min-width:84px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .gauge i{transition:width .25s ease}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Elemleltár</h1>
+      <p class="sub">Használatkor levonja és naplózza, hol van az elem. Vásárláskor hozzáadja.</p>
+    </div>
+    <button class="btn" id="btnSettings" type="button">Beállítások</button>
+  </header>
+
+  <section class="stats" aria-label="Összesítő">
+    <div class="stat"><b id="sTotal">0</b><span>elem összesen</span></div>
+    <div class="stat"><b id="sTypes">0</b><span>típus</span></div>
+    <div class="stat" id="sLowBox"><b id="sLow">0</b><span id="sLowLabel">kevés</span></div>
+  </section>
+
+  <button class="banner" id="banner" type="button" hidden></button>
+
+  <div class="tools">
+    <input class="search" id="search" type="search" placeholder="Keresés (pl. AAA, CR2032, LR44)" aria-label="Keresés">
+    <label class="toggle"><input type="checkbox" id="onlyLow"> Csak a kevés</label>
+  </div>
+
+  <main id="groups"></main>
+
+  <section class="history" aria-label="Napló">
+    <div class="hsec-head">
+      <h2>Használatban</h2>
+      <button class="btn" id="btnLogNew" type="button">+ Már használatban lévő elem</button>
+    </div>
+    <ul class="list" id="activeList"></ul>
+
+    <div id="avgBox"></div>
+
+    <div class="hsec-head"><h2>Előzmények</h2></div>
+    <ul class="list" id="histList"></ul>
+  </section>
+</div>
+
+<datalist id="devList"></datalist>
+<datalist id="typeList"></datalist>
+
+<button class="btn primary fab" id="btnNew" type="button">+ Új típus</button>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button">Visszavonás</button></div>
+
+<!-- Hozzáadás -->
+<dialog id="dlgAdd">
+  <form id="fAdd" method="dialog">
+    <h3 id="addTitle">Hozzáadás</h3>
+    <p>Hány darabot vettél?</p>
+    <div class="stepper">
+      <button class="btn" type="button" data-step="-1" aria-label="Kevesebb">−</button>
+      <input id="addQty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Darabszám">
+      <button class="btn" type="button" data-step="1" aria-label="Több">+</button>
+    </div>
+    <div class="chips">
+      <button class="btn" type="button" data-set="2">2</button>
+      <button class="btn" type="button" data-set="4">4</button>
+      <button class="btn" type="button" data-set="6">6</button>
+      <button class="btn" type="button" data-set="10">10</button>
+      <button class="btn" type="button" data-set="12">12</button>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" data-close>Mégse</button>
+      <button class="btn primary" type="submit">Hozzáadás</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Szerkesztés / új típus -->
+<dialog id="dlgEdit">
+  <form id="fEdit" method="dialog">
+    <h3 id="editTitle">Szerkesztés</h3>
+    <p id="editHint">Itt javíthatod a darabszámot is, ha eltér a valóságtól.</p>
+    <label class="field"><span>Megnevezés</span><input id="eName" required maxlength="60" placeholder="pl. CR2032"></label>
+    <label class="field"><span>Csoport</span>
+      <select id="eGroup">
+        <option value="cyl">Hengeres elemek</option>
+        <option value="alk">Alkáli gombelemek</option>
+        <option value="li">Lítium gombelemek</option>
+      </select>
+    </label>
+    <label class="field"><span>Megjegyzés (nem kötelező)</span><input id="eNote" maxlength="80" placeholder="pl. ellenőrizendő"></label>
+    <label class="field"><span>Darabszám</span><input id="eQty" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
+    <div class="dlg-actions">
+      <button class="btn danger spacer" type="button" id="eDelete">Törlés</button>
+      <button class="btn ghost" type="button" data-close>Mégse</button>
+      <button class="btn primary" type="submit">Mentés</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Beállítások -->
+<dialog id="dlgSettings">
+  <form method="dialog" id="fSettings">
+    <h3>Beállítások</h3>
+    <p>Az adatok csak ebben a böngészőben tárolódnak. Biztonsági mentéshez és másik eszközre költöztetéshez használd a mentést fájlba.</p>
+    <label class="field"><span>Pirossal jelzi, ha ennél kevesebb van</span>
+      <input id="sThreshold" type="number" min="1" step="1" value="10" inputmode="numeric">
+    </label>
+    <div class="dlg-section">
+      <button class="btn" type="button" id="btnExport">Mentés fájlba</button>
+      <button class="btn" type="button" id="btnImport">Betöltés fájlból</button>
+      <button class="btn danger" type="button" id="btnReset">Alaphelyzet</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+    <div class="dlg-actions" style="margin-top:16px">
+      <button class="btn primary" type="submit">Kész</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Használat (behelyezés) -->
+<dialog id="dlgUse">
+  <form id="fUse" method="dialog">
+    <h3 id="useTitle">Használtam</h3>
+    <p>Hova tetted? A naplóból később kiolvasható, meddig bírta.</p>
+    <label class="field"><span>Eszköz</span><input id="uDevice" list="devList" required maxlength="60" autocomplete="off" placeholder="pl. távirányító, ajtószenzor, füstérzékelő"></label>
+    <label class="field"><span>Behelyezés dátuma</span><input id="uDate" type="date" required></label>
+    <label class="field"><span>Darabszám</span><input id="uQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+    <div class="dlg-actions">
+      <button class="btn ghost spacer" type="button" id="uSkip">Csak levonás</button>
+      <button class="btn ghost" type="button" data-close>Mégse</button>
+      <button class="btn primary" type="submit">Beírás a naplóba</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Kivétel -->
+<dialog id="dlgEnd">
+  <form id="fEnd" method="dialog">
+    <h3 id="endTitle">Kivettem</h3>
+    <p id="endInfo"></p>
+    <label class="field"><span>Kivétel dátuma</span><input id="endDate" type="date" required></label>
+    <label class="field"><span>Miért vetted ki?</span>
+      <select id="endReason">
+        <option value="dead">Lemerült</option>
+        <option value="ok">Még jó volt, csak kivettem</option>
+      </select>
+    </label>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" data-close>Mégse</button>
+      <button class="btn primary" type="submit">Mentés</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Naplóbejegyzés szerkesztése / új -->
+<dialog id="dlgLog">
+  <form id="fLog" method="dialog">
+    <h3 id="logTitle">Bejegyzés szerkesztése</h3>
+    <p id="logHint"></p>
+    <label class="field"><span>Eszköz</span><input id="lDevice" list="devList" required maxlength="60" autocomplete="off" placeholder="pl. füstérzékelő"></label>
+    <label class="field"><span>Elem típusa</span><input id="lName" list="typeList" required maxlength="60" autocomplete="off" placeholder="pl. CR2032"></label>
+    <label class="field"><span>Darabszám</span><input id="lQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+    <label class="field"><span>Behelyezés dátuma</span><input id="lStart" type="date" required></label>
+    <label class="field"><span>Kivétel dátuma (üresen hagyva még használatban van)</span><input id="lEnd" type="date"></label>
+    <label class="field"><span>Kivétel oka</span>
+      <select id="lReason">
+        <option value="dead">Lemerült</option>
+        <option value="ok">Még jó volt, csak kivettem</option>
+      </select>
+    </label>
+    <div class="dlg-actions">
+      <button class="btn danger spacer" type="button" id="lDelete">Törlés</button>
+      <button class="btn ghost" type="button" data-close>Mégse</button>
+      <button class="btn primary" type="submit">Mentés</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "elemleltar.v1";
+  var GROUPS = [
+    {id:"cyl", name:"Hengeres elemek"},
+    {id:"alk", name:"Alkáli gombelemek"},
+    {id:"li",  name:"Lítium gombelemek"}
+  ];
+
+  function uid(){
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+    return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+  function mk(name, group, qty, note){ return {id:uid(), name:name, group:group, qty:qty, note:note||""}; }
+
+  function defaults(){
+    return {
+      threshold:10,
+      log:[],
+      items:[
+        mk("AAA","cyl",42),
+        mk("AA","cyl",2),
+        mk("LR14 (C)","cyl",1),
+        mk("9V (6LR61)","cyl",1),
+
+        mk("AG10 / LR1130","alk",31),
+        mk("LR44","alk",12),
+        mk("AG3 / LR41","alk",7),
+        mk("LR43","alk",2),
+        mk("LR754","alk",2),
+        mk("LR1120","alk",1),
+        mk("LR621","alk",2),
+        mk("LR626","alk",4),
+
+        mk("CR2032","li",14),
+        mk("CR1620","li",3),
+        mk("CR2025","li",2),
+        mk("CR2016","li",2)
+      ]
+    };
+  }
+
+  var memoryOnly = null;
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw){
+        var d = JSON.parse(raw);
+        if (d && Array.isArray(d.items)) return sanitize(d);
+      }
+    } catch(e){}
+    return memoryOnly ? memoryOnly : defaults();
+  }
+  function save(){
+    memoryOnly = state;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function sanitize(d){
+    var ids = {};
+    var items = d.items.filter(function(x){ return x && typeof x.name === "string"; }).map(function(x){
+      var g = GROUPS.some(function(g){ return g.id === x.group; }) ? x.group : "alk";
+      var id = typeof x.id === "string" && !ids[x.id] ? x.id : uid();
+      ids[id] = 1;
+      var q = parseInt(x.qty, 10);
+      return {id:id, name:x.name.slice(0,60), group:g, qty:isNaN(q) || q < 0 ? 0 : q, note:typeof x.note === "string" ? x.note.slice(0,80) : ""};
+    });
+    var t = parseInt(d.threshold, 10);
+    var lids = {};
+    var log = (Array.isArray(d.log) ? d.log : []).filter(function(x){
+      return x && typeof x.name === "string" && typeof x.device === "string" && isDate(x.start);
+    }).map(function(x){
+      var id = typeof x.id === "string" && !lids[x.id] ? x.id : uid();
+      lids[id] = 1;
+      var q = parseInt(x.qty, 10);
+      return {
+        id:id, name:x.name.slice(0,60), device:x.device.slice(0,60),
+        qty:isNaN(q) || q < 1 ? 1 : q,
+        start:x.start, end:isDate(x.end) ? x.end : "",
+        reason:x.reason === "ok" ? "ok" : "dead"
+      };
+    });
+    return {threshold: isNaN(t) || t < 1 ? 10 : t, items: items, log: log};
+  }
+
+  var state = load();
+  var undoSnapshot = null;
+  var toastTimer = null;
+  var filters = {text:"", onlyLow:false};
+  var addTarget = null;
+  var editTarget = null; // id or "new"
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function isDate(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dayNum(s){ var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
+  function daysBetween(a, b){ return Math.round(dayNum(b) - dayNum(a)); }
+  function fmtDate(s){ var p = s.split("-"); return p[0] + ". " + p[1] + ". " + p[2] + "."; }
+  function fmtDur(n){
+    if (n < 0) n = 0;
+    var s = n + " nap";
+    if (n >= 60) s += " (kb. " + String(Math.round(n / 30.44 * 10) / 10).replace(".", ",") + " hónap)";
+    return s;
+  }
+  function txt(s){ return document.createTextNode(s); }
+
+  function h(tag, attrs, kids){
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === "class") el.className = attrs[k];
+      else if (k === "text") el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(c){ if (c) el.appendChild(c); });
+    return el;
+  }
+
+  function isLow(it){ return it.qty < state.threshold; }
+
+  function render(){
+    var total = 0, low = 0;
+    state.items.forEach(function(it){ total += it.qty; if (isLow(it)) low++; });
+    $("sTotal").textContent = total;
+    $("sTypes").textContent = state.items.length;
+    $("sLow").textContent = low;
+    $("sLowLabel").textContent = "típusból kevesebb mint " + state.threshold + " db";
+    $("sLowBox").classList.toggle("alert", low > 0);
+
+    var banner = $("banner");
+    if (low > 0){
+      banner.hidden = false;
+      banner.textContent = "";
+      banner.appendChild(h("span", {text: low + " típusból kevesebb mint " + state.threshold + " db van"}));
+      banner.appendChild(h("small", {text: filters.onlyLow ? "Összes mutatása" : "Csak ezek mutatása"}));
+    } else {
+      banner.hidden = true;
+    }
+    $("onlyLow").checked = filters.onlyLow;
+
+    var q = filters.text.trim().toLowerCase();
+    var root = $("groups");
+    root.textContent = "";
+    var shown = 0;
+
+    GROUPS.forEach(function(g){
+      var items = state.items.filter(function(it){
+        if (it.group !== g.id) return false;
+        if (filters.onlyLow && !isLow(it)) return false;
+        if (q && (it.name + " " + it.note).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      if (!items.length) return;
+      shown += items.length;
+      var sum = items.reduce(function(a, it){ return a + it.qty; }, 0);
+
+      var list = h("ul", {class:"list"});
+      items.forEach(function(it){ list.appendChild(rowFor(it)); });
+
+      root.appendChild(h("section", {class:"group"}, [
+        h("div", {class:"group-head"}, [
+          h("h2", {text:g.name}),
+          h("span", {text: sum + " db"})
+        ]),
+        list
+      ]));
+    });
+
+    if (!shown){
+      var msg = state.items.length
+        ? "Nincs találat. Töröld a keresést vagy a szűrőt."
+        : "Még nincs elemtípus. Az „Új típus” gombbal adhatsz hozzá.";
+      root.appendChild(h("div", {class:"empty", text:msg}));
+    }
+    renderLog();
+  }
+
+  function rowFor(it){
+    var low = isLow(it);
+    var pct = Math.max(0, Math.min(100, Math.round(it.qty / Math.max(state.threshold, 1) * 100)));
+    var nameBox = h("div", {class:"name"});
+    var strong = h("strong", {text: it.name});
+    nameBox.appendChild(strong);
+    if (low) nameBox.appendChild(h("span", {class:"tag", text: it.qty === 0 ? "Elfogyott" : "Kevés"}));
+    if (it.note) nameBox.appendChild(h("span", {class:"note", text: it.note}));
+
+    var gauge = h("div", {class:"gauge", "aria-hidden":"true"}, [h("i")]);
+    gauge.firstChild.style.width = pct + "%";
+
+    var qty = h("div", {class:"qty"}, [h("b", {text: it.qty}), h("small", {text:"db"})]);
+
+    var use = h("button", {class:"btn use", type:"button", "data-act":"use", "data-id":it.id, text:"− Használtam"});
+    if (it.qty === 0) use.disabled = true;
+    var buy = h("button", {class:"btn buy", type:"button", "data-act":"add", "data-id":it.id, text:"+ Vásároltam"});
+    var edit = h("button", {class:"btn icon", type:"button", "data-act":"edit", "data-id":it.id, "aria-label": it.name + " szerkesztése", text:"✎"});
+
+    var row = h("li", {class:"row" + (low ? " low" : "")}, [
+      gauge, nameBox, qty,
+      h("div", {class:"act"}, [use, buy, edit])
+    ]);
+    return row;
+  }
+
+  function find(id){ return state.items.filter(function(x){ return x.id === id; })[0]; }
+
+  function snapshot(){ undoSnapshot = JSON.stringify(state); }
+
+  function toast(msg, canUndo){
+    $("toastMsg").textContent = msg;
+    $("toastUndo").style.display = canUndo ? "" : "none";
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $("toast").classList.remove("show"); }, 6000);
+  }
+
+  $("toastUndo").addEventListener("click", function(){
+    if (!undoSnapshot) return;
+    state = sanitize(JSON.parse(undoSnapshot));
+    undoSnapshot = null;
+    save(); render();
+    $("toast").classList.remove("show");
+  });
+
+  // Gombok a listában
+  $("groups").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var it = find(btn.getAttribute("data-id"));
+    if (!it) return;
+    var act = btn.getAttribute("data-act");
+
+    if (act === "use"){
+      if (it.qty <= 0) return;
+      openUse(it);
+    } else if (act === "add"){
+      addTarget = it.id;
+      $("addTitle").textContent = it.name + " hozzáadása";
+      $("addQty").value = 1;
+      $("dlgAdd").showModal();
+      $("addQty").focus();
+      $("addQty").select();
+    } else if (act === "edit"){
+      openEdit(it.id);
+    }
+  });
+
+  // Hozzáadás párbeszéd
+  $("dlgAdd").addEventListener("click", function(e){
+    var t = e.target;
+    if (t.hasAttribute("data-close")) $("dlgAdd").close();
+    if (t.hasAttribute("data-step")){
+      var v = parseInt($("addQty").value, 10) || 0;
+      $("addQty").value = Math.max(1, v + parseInt(t.getAttribute("data-step"), 10));
+    }
+    if (t.hasAttribute("data-set")) $("addQty").value = t.getAttribute("data-set");
+  });
+  $("fAdd").addEventListener("submit", function(e){
+    e.preventDefault();
+    var n = parseInt($("addQty").value, 10);
+    var it = find(addTarget);
+    if (!it || isNaN(n) || n < 1) return;
+    snapshot();
+    it.qty += n;
+    save(); render();
+    $("dlgAdd").close();
+    toast(it.name + ": +" + n + " db, most " + it.qty + " db van", true);
+  });
+
+  // Szerkesztés / új
+  function openEdit(id){
+    editTarget = id;
+    var isNew = id === "new";
+    var it = isNew ? {name:"", group:"alk", qty:0, note:""} : find(id);
+    $("editTitle").textContent = isNew ? "Új elemtípus" : "Szerkesztés";
+    $("editHint").textContent = isNew ? "Add meg a típust és a jelenlegi darabszámot." : "Itt javíthatod a darabszámot is, ha eltér a valóságtól.";
+    $("eName").value = it.name;
+    $("eGroup").value = it.group;
+    $("eNote").value = it.note || "";
+    $("eQty").value = it.qty;
+    $("eDelete").style.display = isNew ? "none" : "";
+    $("dlgEdit").showModal();
+    $("eName").focus();
+  }
+  $("btnNew").addEventListener("click", function(){ openEdit("new"); });
+  $("dlgEdit").addEventListener("click", function(e){
+    if (e.target.hasAttribute("data-close")) $("dlgEdit").close();
+  });
+  $("fEdit").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("eName").value.trim();
+    var qty = parseInt($("eQty").value, 10);
+    if (!name || isNaN(qty) || qty < 0) return;
+    snapshot();
+    if (editTarget === "new"){
+      state.items.push({id:uid(), name:name, group:$("eGroup").value, qty:qty, note:$("eNote").value.trim()});
+    } else {
+      var it = find(editTarget);
+      if (!it) return;
+      it.name = name; it.group = $("eGroup").value; it.qty = qty; it.note = $("eNote").value.trim();
+    }
+    save(); render();
+    $("dlgEdit").close();
+    toast("Mentve: " + name, true);
+  });
+  $("eDelete").addEventListener("click", function(){
+    var it = find(editTarget);
+    if (!it) return;
+    if (!confirm("Biztosan törlöd ezt a típust: " + it.name + "?")) return;
+    snapshot();
+    state.items = state.items.filter(function(x){ return x.id !== it.id; });
+    save(); render();
+    $("dlgEdit").close();
+    toast("Törölve: " + it.name, true);
+  });
+
+  // Szűrők
+  $("search").addEventListener("input", function(e){ filters.text = e.target.value; render(); });
+  $("onlyLow").addEventListener("change", function(e){ filters.onlyLow = e.target.checked; render(); });
+  $("banner").addEventListener("click", function(){ filters.onlyLow = !filters.onlyLow; render(); });
+
+  // Beállítások
+  $("btnSettings").addEventListener("click", function(){
+    $("sThreshold").value = state.threshold;
+    $("dlgSettings").showModal();
+  });
+  $("fSettings").addEventListener("submit", function(){
+    var t = parseInt($("sThreshold").value, 10);
+    if (!isNaN(t) && t >= 1 && t !== state.threshold){
+      state.threshold = t;
+      save(); render();
+    }
+  });
+  $("btnExport").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    a.href = URL.createObjectURL(blob);
+    a.download = "elemleltar-" + stamp + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+  $("fileImport").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.items)) throw new Error("bad");
+        if (!confirm("A betöltés felülírja a jelenlegi adatokat. Folytatod?")) return;
+        snapshot();
+        state = sanitize(d);
+        save(); render();
+        $("dlgSettings").close();
+        toast("Betöltve: " + state.items.length + " típus", true);
+      } catch(err){
+        alert("A fájl nem megfelelő. Olyan .json fájlt válassz, amit ez az oldal mentett.");
+      }
+      $("fileImport").value = "";
+    };
+    r.readAsText(f);
+  });
+  $("btnReset").addEventListener("click", function(){
+    if (!confirm("Visszaáll a kezdeti lista (a fotó alapján felvett darabszámok). Folytatod?")) return;
+    snapshot();
+    state = defaults();
+    save(); render();
+    $("dlgSettings").close();
+    toast("Alaphelyzetbe állítva", true);
+  });
+
+  // Háttérre kattintással bezárás
+  ["dlgAdd","dlgEdit","dlgSettings"].forEach(function(id){
+    var d = $(id);
+    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
+  });
+
+  // ===== Napló =====
+  var useTarget = null, endTarget = null, logTarget = null;
+
+  function findLog(id){ return state.log.filter(function(x){ return x.id === id; })[0]; }
+
+  function fillList(id, values){
+    var dl = $(id);
+    dl.textContent = "";
+    values.forEach(function(v){
+      var o = document.createElement("option");
+      o.value = v;
+      dl.appendChild(o);
+    });
+  }
+
+  function stockToast(it, lead){
+    var tail = it.qty === 0 ? "elfogyott"
+      : isLow(it) ? "már csak " + it.qty + " db van, érdemes venni"
+      : it.qty + " db maradt";
+    toast((lead ? lead + " " : "") + it.name + ": " + tail, true);
+  }
+
+  function logRow(e, t){
+    var isDone = !!e.end;
+    var days = daysBetween(e.start, isDone ? e.end : t);
+    var main = h("div", {class:"main"}, [
+      h("strong", {text:e.device}),
+      h("span", {text:e.name + (e.qty > 1 ? " × " + e.qty : "")})
+    ]);
+    if (isDone) main.appendChild(h("span", {class:"pill" + (e.reason === "dead" ? " dead" : ""), text: e.reason === "dead" ? "Lemerült" : "Még jó volt"}));
+
+    var meta = h("div", {class:"meta"});
+    if (isDone){
+      meta.appendChild(txt(fmtDate(e.start) + " – " + fmtDate(e.end) + ": "));
+      meta.appendChild(h("b", {text:fmtDur(days)}));
+    } else {
+      meta.appendChild(txt("Behelyezve: " + fmtDate(e.start) + ", eddig "));
+      meta.appendChild(h("b", {text:fmtDur(days)}));
+    }
+
+    var btns = [];
+    if (!isDone) btns.push(h("button", {class:"btn", type:"button", "data-lact":"end", "data-id":e.id, text:"Kivettem"}));
+    btns.push(h("button", {class:"btn icon", type:"button", "data-lact":"edit", "data-id":e.id, "aria-label":e.device + " bejegyzés szerkesztése", text:"✎"}));
+
+    return h("li", {class:"hrow" + (isDone ? " done" : "")}, [main, h("div", {class:"act"}, btns), meta]);
+  }
+
+  function renderLog(){
+    var devs = {}, types = {};
+    state.log.forEach(function(e){ devs[e.device] = 1; types[e.name] = 1; });
+    state.items.forEach(function(it){ types[it.name] = 1; });
+    fillList("devList", Object.keys(devs).sort());
+    fillList("typeList", Object.keys(types).sort());
+
+    var t = today();
+    var active = state.log.filter(function(e){ return !e.end; })
+      .sort(function(a, b){ return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+    var done = state.log.filter(function(e){ return e.end; })
+      .sort(function(a, b){ return a.end < b.end ? 1 : a.end > b.end ? -1 : 0; });
+
+    var al = $("activeList");
+    al.textContent = "";
+    if (!active.length) al.appendChild(h("li", {class:"empty", text:"Még nincs bejegyzés. A „Használtam” gombbal rögzítheted, melyik elem hova került."}));
+    active.forEach(function(e){ al.appendChild(logRow(e, t)); });
+
+    // Átlagos élettartam eszközönként (csak a lemerült elemekből)
+    var groups = {};
+    done.forEach(function(e){
+      if (e.reason !== "dead") return;
+      var k = e.device + "\u0000" + e.name;
+      var g = groups[k] || (groups[k] = {device:e.device, name:e.name, n:0, sum:0});
+      g.n++;
+      g.sum += daysBetween(e.start, e.end);
+    });
+    var rows = Object.keys(groups).map(function(k){ return groups[k]; }).sort(function(a, b){
+      return a.device.localeCompare(b.device, "hu") || a.name.localeCompare(b.name, "hu");
+    });
+    var box = $("avgBox");
+    box.textContent = "";
+    if (rows.length){
+      var tbody = h("tbody");
+      rows.forEach(function(g){
+        tbody.appendChild(h("tr", null, [
+          h("td", {text:g.device}),
+          h("td", {text:g.name}),
+          h("td", {text:fmtDur(Math.round(g.sum / g.n))}),
+          h("td", {text:String(g.n)})
+        ]));
+      });
+      box.appendChild(h("div", {class:"hsec-head"}, [h("h2", {text:"Élettartam eszközönként"})]));
+      box.appendChild(h("p", {class:"hint", text:"Csak a lemerültként rögzített elemekből számolva."}));
+      box.appendChild(h("div", {class:"tablewrap"}, [
+        h("table", {class:"avg"}, [
+          h("thead", null, [h("tr", null, [
+            h("th", {text:"Eszköz"}), h("th", {text:"Elem"}), h("th", {text:"Átlagos élettartam"}), h("th", {text:"Mérés"})
+          ])]),
+          tbody
+        ])
+      ]));
+    }
+
+    var hl = $("histList");
+    hl.textContent = "";
+    if (!done.length) hl.appendChild(h("li", {class:"empty", text:"Itt jelennek meg a kivett elemek a használati idejükkel."}));
+    done.forEach(function(e){ hl.appendChild(logRow(e, t)); });
+  }
+
+  // Használat: készletből levonás + naplóbejegyzés
+  function openUse(it){
+    useTarget = it.id;
+    $("useTitle").textContent = it.name + " használata";
+    $("uDevice").value = "";
+    $("uDate").value = today();
+    $("uQty").value = 1;
+    $("uQty").max = it.qty;
+    $("dlgUse").showModal();
+    $("uDevice").focus();
+  }
+  $("fUse").addEventListener("submit", function(e){
+    e.preventDefault();
+    var it = find(useTarget);
+    var device = $("uDevice").value.trim();
+    var qty = parseInt($("uQty").value, 10);
+    var date = $("uDate").value;
+    if (!it || !device || isNaN(qty) || qty < 1 || qty > it.qty || !isDate(date)) return;
+    snapshot();
+    it.qty -= qty;
+    state.log.push({id:uid(), name:it.name, device:device, qty:qty, start:date, end:"", reason:"dead"});
+    save(); render();
+    $("dlgUse").close();
+    stockToast(it, device + " ←");
+  });
+  $("uSkip").addEventListener("click", function(){
+    var it = find(useTarget);
+    if (!it) return;
+    var qty = parseInt($("uQty").value, 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    qty = Math.min(qty, it.qty);
+    snapshot();
+    it.qty -= qty;
+    save(); render();
+    $("dlgUse").close();
+    stockToast(it);
+  });
+
+  // Kivétel
+  function openEnd(entry){
+    endTarget = entry.id;
+    $("endTitle").textContent = entry.device + ": kivettem";
+    $("endInfo").textContent = entry.name + (entry.qty > 1 ? " × " + entry.qty : "") + ", behelyezve: " + fmtDate(entry.start);
+    $("endDate").min = entry.start;
+    $("endDate").value = today() < entry.start ? entry.start : today();
+    $("endReason").value = "dead";
+    $("dlgEnd").showModal();
+    $("endDate").focus();
+  }
+  $("fEnd").addEventListener("submit", function(e){
+    e.preventDefault();
+    var entry = findLog(endTarget);
+    var date = $("endDate").value;
+    if (!entry || !isDate(date) || daysBetween(entry.start, date) < 0) return;
+    snapshot();
+    entry.end = date;
+    entry.reason = $("endReason").value;
+    save(); render();
+    $("dlgEnd").close();
+    toast(entry.device + ": " + entry.name + " " + fmtDur(daysBetween(entry.start, date)) + " bírta", true);
+  });
+
+  // Naplóbejegyzés szerkesztése / új, már használatban lévő elem
+  function openLog(id){
+    logTarget = id;
+    var isNew = id === "new";
+    var e = isNew ? {device:"", name:"", qty:1, start:today(), end:"", reason:"dead"} : findLog(id);
+    if (!e) return;
+    $("logTitle").textContent = isNew ? "Már használatban lévő elem" : "Bejegyzés szerkesztése";
+    $("logHint").textContent = isNew
+      ? "Olyan elemet rögzíthetsz, ami már be van téve valahova. A készlet nem változik."
+      : "A módosítás és a törlés nem változtatja a készletet.";
+    $("lDevice").value = e.device;
+    $("lName").value = e.name;
+    $("lQty").value = e.qty;
+    $("lStart").value = e.start;
+    $("lEnd").value = e.end;
+    $("lReason").value = e.reason;
+    $("lDelete").style.display = isNew ? "none" : "";
+    $("dlgLog").showModal();
+    $("lDevice").focus();
+  }
+  $("btnLogNew").addEventListener("click", function(){ openLog("new"); });
+  function onLogClick(ev){
+    var b = ev.target.closest("button[data-lact]");
+    if (!b) return;
+    var entry = findLog(b.getAttribute("data-id"));
+    if (!entry) return;
+    if (b.getAttribute("data-lact") === "end") openEnd(entry);
+    else openLog(entry.id);
+  }
+  $("activeList").addEventListener("click", onLogClick);
+  $("histList").addEventListener("click", onLogClick);
+
+  $("fLog").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var device = $("lDevice").value.trim();
+    var name = $("lName").value.trim();
+    var qty = parseInt($("lQty").value, 10);
+    var start = $("lStart").value;
+    var end = $("lEnd").value;
+    if (!device || !name || isNaN(qty) || qty < 1 || !isDate(start)) return;
+    if (end && (!isDate(end) || daysBetween(start, end) < 0)){
+      alert("A kivétel dátuma nem lehet korábbi, mint a behelyezésé.");
+      return;
+    }
+    snapshot();
+    if (logTarget === "new"){
+      state.log.push({id:uid(), name:name, device:device, qty:qty, start:start, end:end, reason:$("lReason").value});
+    } else {
+      var entry = findLog(logTarget);
+      if (!entry) return;
+      entry.device = device; entry.name = name; entry.qty = qty;
+      entry.start = start; entry.end = end; entry.reason = $("lReason").value;
+    }
+    save(); render();
+    $("dlgLog").close();
+    toast("Naplóbejegyzés mentve", true);
+  });
+  $("lDelete").addEventListener("click", function(){
+    var entry = findLog(logTarget);
+    if (!entry) return;
+    if (!confirm("Biztosan törlöd ezt a naplóbejegyzést (" + entry.device + ", " + entry.name + ")?")) return;
+    snapshot();
+    state.log = state.log.filter(function(x){ return x.id !== entry.id; });
+    save(); render();
+    $("dlgLog").close();
+    toast("Naplóbejegyzés törölve", true);
+  });
+
+  // Általános bezárás gomb és háttérkattintás az új ablakokhoz
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-close]");
+    if (!b) return;
+    var d = b.closest("dialog");
+    if (d && d.open) d.close();
+  });
+  ["dlgUse","dlgEnd","dlgLog"].forEach(function(id){
+    var d = $(id);
+    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
