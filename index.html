@@ -24,9 +24,15 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+.wrap{max-width:860px;margin:0 auto;padding:12px 16px 80px}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.langbar{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}
+.flag{border:2px solid transparent;border-radius:8px;padding:5px 4px;background:none;cursor:pointer;line-height:0;opacity:.6}
+.flag svg{display:block;width:36px;height:24px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.flag:hover{opacity:1}
+.flag[aria-pressed="true"]{border-color:var(--accent);opacity:1}
 
 header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-size:1.9rem;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:800}
@@ -153,39 +159,75 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 </head>
 <body>
 <div class="wrap">
+
+  <div class="langbar" role="group" id="langbar" data-i18n-aria="langAria">
+    <button class="flag" type="button" data-lang="hu" aria-label="Magyar" title="Magyar">
+      <svg viewBox="0 0 30 20" aria-hidden="true">
+        <rect width="30" height="20" fill="#ffffff"/>
+        <rect width="30" height="6.67" fill="#CE2939"/>
+        <rect y="13.33" width="30" height="6.67" fill="#477050"/>
+      </svg>
+    </button>
+    <button class="flag" type="button" data-lang="sk" aria-label="Slovenčina" title="Slovenčina">
+      <svg viewBox="0 0 30 20" aria-hidden="true">
+        <rect width="30" height="20" fill="#ffffff"/>
+        <rect y="6.67" width="30" height="6.67" fill="#0B4EA2"/>
+        <rect y="13.33" width="30" height="6.67" fill="#EE1C25"/>
+        <path d="M6.2 3.8H13.8V10C13.8 13.4 11.2 15.4 10 16.2C8.8 15.4 6.2 13.4 6.2 10Z" fill="#EE1C25" stroke="#ffffff" stroke-width="0.7"/>
+        <path d="M7 12.4Q8 10.9 9 12Q10 10.2 11 12Q12 10.9 13 12.4C12.6 13.6 11.4 14.6 10 15.4C8.6 14.6 7.4 13.6 7 12.4Z" fill="#0B4EA2"/>
+        <rect x="9.6" y="5.4" width="0.8" height="6.4" fill="#ffffff"/>
+        <rect x="8" y="6.8" width="4" height="0.8" fill="#ffffff"/>
+        <rect x="7.4" y="8.8" width="5.2" height="0.8" fill="#ffffff"/>
+      </svg>
+    </button>
+    <button class="flag" type="button" data-lang="en" aria-label="English" title="English">
+      <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <clipPath id="uk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+        <clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+        <g clip-path="url(#uk-s)">
+          <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+          <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"/>
+          <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/>
+          <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"/>
+          <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+
   <header class="top">
     <div>
-      <h1>Elemleltár</h1>
-      <p class="sub">Használatkor levonja és naplózza, hol van az elem. Vásárláskor hozzáadja.</p>
+      <h1 data-i18n="title">Elemleltár</h1>
+      <p class="sub" data-i18n="sub"></p>
     </div>
-    <button class="btn" id="btnSettings" type="button">Beállítások</button>
+    <button class="btn" id="btnSettings" type="button" data-i18n="settings"></button>
   </header>
 
-  <section class="stats" aria-label="Összesítő">
-    <div class="stat"><b id="sTotal">0</b><span>elem összesen</span></div>
-    <div class="stat"><b id="sTypes">0</b><span>típus</span></div>
-    <div class="stat" id="sLowBox"><b id="sLow">0</b><span id="sLowLabel">kevés</span></div>
+  <section class="stats">
+    <div class="stat"><b id="sTotal">0</b><span data-i18n="statTotal"></span></div>
+    <div class="stat"><b id="sTypes">0</b><span data-i18n="statTypes"></span></div>
+    <div class="stat" id="sLowBox"><b id="sLow">0</b><span id="sLowLabel"></span></div>
   </section>
 
   <button class="banner" id="banner" type="button" hidden></button>
 
   <div class="tools">
-    <input class="search" id="search" type="search" placeholder="Keresés (pl. AAA, CR2032, LR44)" aria-label="Keresés">
-    <label class="toggle"><input type="checkbox" id="onlyLow"> Csak a kevés</label>
+    <input class="search" id="search" type="search" data-i18n-ph="searchPh" data-i18n-aria="searchAria">
+    <label class="toggle"><input type="checkbox" id="onlyLow"> <span data-i18n="onlyLow"></span></label>
   </div>
 
   <main id="groups"></main>
 
-  <section class="history" aria-label="Napló">
+  <section class="history">
     <div class="hsec-head">
-      <h2>Használatban</h2>
-      <button class="btn" id="btnLogNew" type="button">+ Már használatban lévő elem</button>
+      <h2 data-i18n="hActive"></h2>
+      <button class="btn" id="btnLogNew" type="button" data-i18n="hLogNew"></button>
     </div>
     <ul class="list" id="activeList"></ul>
 
     <div id="avgBox"></div>
 
-    <div class="hsec-head"><h2>Előzmények</h2></div>
+    <div class="hsec-head"><h2 data-i18n="hHist"></h2></div>
     <ul class="list" id="histList"></ul>
   </section>
 </div>
@@ -193,18 +235,18 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <datalist id="devList"></datalist>
 <datalist id="typeList"></datalist>
 
-<button class="btn primary fab" id="btnNew" type="button">+ Új típus</button>
-<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button">Visszavonás</button></div>
+<button class="btn primary fab" id="btnNew" type="button" data-i18n="fab"></button>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button" data-i18n="undo"></button></div>
 
 <!-- Hozzáadás -->
 <dialog id="dlgAdd">
   <form id="fAdd" method="dialog">
-    <h3 id="addTitle">Hozzáadás</h3>
-    <p>Hány darabot vettél?</p>
+    <h3 id="addTitle"></h3>
+    <p data-i18n="addAsk"></p>
     <div class="stepper">
-      <button class="btn" type="button" data-step="-1" aria-label="Kevesebb">−</button>
-      <input id="addQty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Darabszám">
-      <button class="btn" type="button" data-step="1" aria-label="Több">+</button>
+      <button class="btn" type="button" data-step="-1" data-i18n-aria="less">−</button>
+      <input id="addQty" type="number" min="1" step="1" value="1" inputmode="numeric" data-i18n-aria="qtyAria">
+      <button class="btn" type="button" data-step="1" data-i18n-aria="more">+</button>
     </div>
     <div class="chips">
       <button class="btn" type="button" data-set="2">2</button>
@@ -214,8 +256,8 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       <button class="btn" type="button" data-set="12">12</button>
     </div>
     <div class="dlg-actions">
-      <button class="btn ghost" type="button" data-close>Mégse</button>
-      <button class="btn primary" type="submit">Hozzáadás</button>
+      <button class="btn ghost" type="button" data-close data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="add"></button>
     </div>
   </form>
 </dialog>
@@ -223,22 +265,16 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <!-- Szerkesztés / új típus -->
 <dialog id="dlgEdit">
   <form id="fEdit" method="dialog">
-    <h3 id="editTitle">Szerkesztés</h3>
-    <p id="editHint">Itt javíthatod a darabszámot is, ha eltér a valóságtól.</p>
-    <label class="field"><span>Megnevezés</span><input id="eName" required maxlength="60" placeholder="pl. CR2032"></label>
-    <label class="field"><span>Csoport</span>
-      <select id="eGroup">
-        <option value="cyl">Hengeres elemek</option>
-        <option value="alk">Alkáli gombelemek</option>
-        <option value="li">Lítium gombelemek</option>
-      </select>
-    </label>
-    <label class="field"><span>Megjegyzés (nem kötelező)</span><input id="eNote" maxlength="80" placeholder="pl. ellenőrizendő"></label>
-    <label class="field"><span>Darabszám</span><input id="eQty" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
+    <h3 id="editTitle"></h3>
+    <p id="editHint"></p>
+    <label class="field"><span data-i18n="lName"></span><input id="eName" required maxlength="60" data-i18n-ph="phType"></label>
+    <label class="field"><span data-i18n="lGroup"></span><select id="eGroup"></select></label>
+    <label class="field"><span data-i18n="lNote"></span><input id="eNote" maxlength="80" data-i18n-ph="phNote"></label>
+    <label class="field"><span data-i18n="lQty"></span><input id="eQty" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
     <div class="dlg-actions">
-      <button class="btn danger spacer" type="button" id="eDelete">Törlés</button>
-      <button class="btn ghost" type="button" data-close>Mégse</button>
-      <button class="btn primary" type="submit">Mentés</button>
+      <button class="btn danger spacer" type="button" id="eDelete" data-i18n="del"></button>
+      <button class="btn ghost" type="button" data-close data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -246,19 +282,19 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <!-- Beállítások -->
 <dialog id="dlgSettings">
   <form method="dialog" id="fSettings">
-    <h3>Beállítások</h3>
-    <p>Az adatok csak ebben a böngészőben tárolódnak. Biztonsági mentéshez és másik eszközre költöztetéshez használd a mentést fájlba.</p>
-    <label class="field"><span>Pirossal jelzi, ha ennél kevesebb van</span>
+    <h3 data-i18n="settings"></h3>
+    <p data-i18n="setInfo"></p>
+    <label class="field"><span data-i18n="lThreshold"></span>
       <input id="sThreshold" type="number" min="1" step="1" value="10" inputmode="numeric">
     </label>
     <div class="dlg-section">
-      <button class="btn" type="button" id="btnExport">Mentés fájlba</button>
-      <button class="btn" type="button" id="btnImport">Betöltés fájlból</button>
-      <button class="btn danger" type="button" id="btnReset">Alaphelyzet</button>
+      <button class="btn" type="button" id="btnExport" data-i18n="exportBtn"></button>
+      <button class="btn" type="button" id="btnImport" data-i18n="importBtn"></button>
+      <button class="btn danger" type="button" id="btnReset" data-i18n="resetBtn"></button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
     </div>
     <div class="dlg-actions" style="margin-top:16px">
-      <button class="btn primary" type="submit">Kész</button>
+      <button class="btn primary" type="submit" data-i18n="done"></button>
     </div>
   </form>
 </dialog>
@@ -266,15 +302,15 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <!-- Használat (behelyezés) -->
 <dialog id="dlgUse">
   <form id="fUse" method="dialog">
-    <h3 id="useTitle">Használtam</h3>
-    <p>Hova tetted? A naplóból később kiolvasható, meddig bírta.</p>
-    <label class="field"><span>Eszköz</span><input id="uDevice" list="devList" required maxlength="60" autocomplete="off" placeholder="pl. távirányító, ajtószenzor, füstérzékelő"></label>
-    <label class="field"><span>Behelyezés dátuma</span><input id="uDate" type="date" required></label>
-    <label class="field"><span>Darabszám</span><input id="uQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+    <h3 id="useTitle"></h3>
+    <p data-i18n="useAsk"></p>
+    <label class="field"><span data-i18n="lDevice"></span><input id="uDevice" list="devList" required maxlength="60" autocomplete="off" data-i18n-ph="phDevice"></label>
+    <label class="field"><span data-i18n="lInstDate"></span><input id="uDate" type="date" required></label>
+    <label class="field"><span data-i18n="lQty"></span><input id="uQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
     <div class="dlg-actions">
-      <button class="btn ghost spacer" type="button" id="uSkip">Csak levonás</button>
-      <button class="btn ghost" type="button" data-close>Mégse</button>
-      <button class="btn primary" type="submit">Beírás a naplóba</button>
+      <button class="btn ghost spacer" type="button" id="uSkip" data-i18n="skip"></button>
+      <button class="btn ghost" type="button" data-close data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="useSubmit"></button>
     </div>
   </form>
 </dialog>
@@ -282,18 +318,18 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <!-- Kivétel -->
 <dialog id="dlgEnd">
   <form id="fEnd" method="dialog">
-    <h3 id="endTitle">Kivettem</h3>
+    <h3 id="endTitle"></h3>
     <p id="endInfo"></p>
-    <label class="field"><span>Kivétel dátuma</span><input id="endDate" type="date" required></label>
-    <label class="field"><span>Miért vetted ki?</span>
+    <label class="field"><span data-i18n="lEndDate"></span><input id="endDate" type="date" required></label>
+    <label class="field"><span data-i18n="lReason"></span>
       <select id="endReason">
-        <option value="dead">Lemerült</option>
-        <option value="ok">Még jó volt, csak kivettem</option>
+        <option value="dead" data-i18n="rDead"></option>
+        <option value="ok" data-i18n="rOk"></option>
       </select>
     </label>
     <div class="dlg-actions">
-      <button class="btn ghost" type="button" data-close>Mégse</button>
-      <button class="btn primary" type="submit">Mentés</button>
+      <button class="btn ghost" type="button" data-close data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -301,23 +337,23 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <!-- Naplóbejegyzés szerkesztése / új -->
 <dialog id="dlgLog">
   <form id="fLog" method="dialog">
-    <h3 id="logTitle">Bejegyzés szerkesztése</h3>
+    <h3 id="logTitle"></h3>
     <p id="logHint"></p>
-    <label class="field"><span>Eszköz</span><input id="lDevice" list="devList" required maxlength="60" autocomplete="off" placeholder="pl. füstérzékelő"></label>
-    <label class="field"><span>Elem típusa</span><input id="lName" list="typeList" required maxlength="60" autocomplete="off" placeholder="pl. CR2032"></label>
-    <label class="field"><span>Darabszám</span><input id="lQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
-    <label class="field"><span>Behelyezés dátuma</span><input id="lStart" type="date" required></label>
-    <label class="field"><span>Kivétel dátuma (üresen hagyva még használatban van)</span><input id="lEnd" type="date"></label>
-    <label class="field"><span>Kivétel oka</span>
+    <label class="field"><span data-i18n="lDevice"></span><input id="lDevice" list="devList" required maxlength="60" autocomplete="off" data-i18n-ph="phDeviceLog"></label>
+    <label class="field"><span data-i18n="lBatType"></span><input id="lName" list="typeList" required maxlength="60" autocomplete="off" data-i18n-ph="phType"></label>
+    <label class="field"><span data-i18n="lQty"></span><input id="lQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+    <label class="field"><span data-i18n="lInstDate"></span><input id="lStart" type="date" required></label>
+    <label class="field"><span data-i18n="lEndOpt"></span><input id="lEnd" type="date"></label>
+    <label class="field"><span data-i18n="lReason"></span>
       <select id="lReason">
-        <option value="dead">Lemerült</option>
-        <option value="ok">Még jó volt, csak kivettem</option>
+        <option value="dead" data-i18n="rDead"></option>
+        <option value="ok" data-i18n="rOk"></option>
       </select>
     </label>
     <div class="dlg-actions">
-      <button class="btn danger spacer" type="button" id="lDelete">Törlés</button>
-      <button class="btn ghost" type="button" data-close>Mégse</button>
-      <button class="btn primary" type="submit">Mentés</button>
+      <button class="btn danger spacer" type="button" id="lDelete" data-i18n="del"></button>
+      <button class="btn ghost" type="button" data-close data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -326,12 +362,204 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 (function(){
   "use strict";
 
+  /* ================= Nyelvek / Jazyky / Languages ================= */
+  var LANGS = ["hu", "sk", "en"];
+  var LANG_KEY = "elemleltar.lang";
+  var I18N = {
+    hu: {
+      title:"Elemleltár",
+      sub:"Használatkor levonja és naplózza, hol van az elem. Vásárláskor hozzáadja.",
+      settings:"Beállítások", langAria:"Nyelv",
+      statTotal:"elem összesen", statTypes:"típus", statLow:"típusból kevesebb mint {n} db",
+      banner:"{low} típusból kevesebb mint {t} db van", bannerOnly:"Csak ezek mutatása", bannerAll:"Összes mutatása",
+      searchPh:"Keresés (pl. AAA, CR2032, LR44)", searchAria:"Keresés", onlyLow:"Csak a kevés",
+      g_cyl:"Hengeres elemek", g_alk:"Alkáli gombelemek", g_li:"Lítium gombelemek",
+      unit:"db", tagLow:"Kevés", tagOut:"Elfogyott",
+      use:"− Használtam", buy:"+ Vásároltam", editAria:"{name} szerkesztése",
+      noMatch:"Nincs találat. Töröld a keresést vagy a szűrőt.",
+      noItems:"Még nincs elemtípus. Az „Új típus” gombbal adhatsz hozzá.",
+      fab:"+ Új típus", undo:"Visszavonás",
+      hActive:"Használatban", hLogNew:"+ Már használatban lévő elem", hAvg:"Élettartam eszközönként",
+      hAvgHint:"Csak a lemerültként rögzített elemekből számolva.", hHist:"Előzmények",
+      thDevice:"Eszköz", thBattery:"Elem", thAvg:"Átlagos élettartam", thCount:"Mérés",
+      emptyActive:"Még nincs bejegyzés. A „Használtam” gombbal rögzítheted, melyik elem hova került.",
+      emptyHist:"Itt jelennek meg a kivett elemek a használati idejükkel.",
+      pillDead:"Lemerült", pillOk:"Még jó volt",
+      installed:"Behelyezve: {d}, eddig ", btnEnd:"Kivettem", logEditAria:"{device} bejegyzés szerkesztése",
+      addTitle:"{name} hozzáadása", addAsk:"Hány darabot vettél?", less:"Kevesebb", more:"Több", qtyAria:"Darabszám",
+      cancel:"Mégse", add:"Hozzáadás",
+      newTitle:"Új elemtípus", editTitle:"Szerkesztés",
+      newHint:"Add meg a típust és a jelenlegi darabszámot.",
+      editHint:"Itt javíthatod a darabszámot is, ha eltér a valóságtól.",
+      lName:"Megnevezés", phType:"pl. CR2032", lGroup:"Csoport", lNote:"Megjegyzés (nem kötelező)", phNote:"pl. ellenőrizendő",
+      lQty:"Darabszám", del:"Törlés", save:"Mentés",
+      delConfirm:"Biztosan törlöd ezt a típust: {name}?", saved:"Mentve: {name}", deleted:"Törölve: {name}",
+      setInfo:"Az adatok csak ebben a böngészőben tárolódnak. Biztonsági mentéshez és másik eszközre költöztetéshez használd a mentést fájlba.",
+      lThreshold:"Pirossal jelzi, ha ennél kevesebb van",
+      exportBtn:"Mentés fájlba", importBtn:"Betöltés fájlból", resetBtn:"Alaphelyzet", done:"Kész",
+      importConfirm:"A betöltés felülírja a jelenlegi adatokat. Folytatod?", loaded:"Betöltve: {n} típus",
+      badFile:"A fájl nem megfelelő. Olyan .json fájlt válassz, amit ez az oldal mentett.",
+      resetConfirm:"Visszaáll a kezdeti lista, és a napló is törlődik. Folytatod?", resetDone:"Alaphelyzetbe állítva",
+      useTitle:"{name} használata", useAsk:"Hova tetted? A naplóból később kiolvasható, meddig bírta.",
+      lDevice:"Eszköz", phDevice:"pl. távirányító, ajtószenzor, füstérzékelő", lInstDate:"Behelyezés dátuma",
+      skip:"Csak levonás", useSubmit:"Beírás a naplóba",
+      stockOut:"elfogyott", stockLow:"már csak {q} db van, érdemes venni", stockOk:"{q} db maradt",
+      endTitle:"{device}: kivettem", lEndDate:"Kivétel dátuma", lReason:"Kivétel oka",
+      rDead:"Lemerült", rOk:"Még jó volt, csak kivettem", endToast:"{device}: {name} {dur} bírta",
+      logNewTitle:"Már használatban lévő elem", logEditTitle:"Bejegyzés szerkesztése",
+      logNewHint:"Olyan elemet rögzíthetsz, ami már be van téve valahova. A készlet nem változik.",
+      logEditHint:"A módosítás és a törlés nem változtatja a készletet.",
+      lBatType:"Elem típusa", phDeviceLog:"pl. füstérzékelő",
+      lEndOpt:"Kivétel dátuma (üresen hagyva még használatban van)",
+      errDates:"A kivétel dátuma nem lehet korábbi, mint a behelyezésé.",
+      logSaved:"Naplóbejegyzés mentve", logDelConfirm:"Biztosan törlöd ezt a naplóbejegyzést ({device}, {name})?",
+      logDeleted:"Naplóbejegyzés törölve"
+    },
+    sk: {
+      title:"Evidencia batérií",
+      sub:"Pri použití odpočíta kus a zapíše, kde batéria je. Pri nákupe pridá kusy.",
+      settings:"Nastavenia", langAria:"Jazyk",
+      statTotal:"batérií spolu", statTypes:"typov", statLow:"typov s menej ako {n} ks",
+      banner:"Pri {low} typoch zostáva menej ako {t} ks", bannerOnly:"Zobraziť len tieto", bannerAll:"Zobraziť všetky",
+      searchPh:"Hľadať (napr. AAA, CR2032, LR44)", searchAria:"Hľadať", onlyLow:"Len málo kusov",
+      g_cyl:"Valcové batérie", g_alk:"Alkalické gombíkové články", g_li:"Lítiové gombíkové články",
+      unit:"ks", tagLow:"Málo", tagOut:"Minuli sa",
+      use:"− Použité", buy:"+ Kúpené", editAria:"Upraviť {name}",
+      noMatch:"Nič sa nenašlo. Vymaž hľadanie alebo filter.",
+      noItems:"Zatiaľ nie je žiadny typ batérie. Pridaj ho tlačidlom „Nový typ“.",
+      fab:"+ Nový typ", undo:"Vrátiť späť",
+      hActive:"V používaní", hLogNew:"+ Batéria, ktorá už je v používaní", hAvg:"Životnosť podľa zariadenia",
+      hAvgHint:"Počíta sa len z batérií zapísaných ako vybité.", hHist:"História",
+      thDevice:"Zariadenie", thBattery:"Batéria", thAvg:"Priemerná životnosť", thCount:"Záznamov",
+      emptyActive:"Zatiaľ žiadny záznam. Tlačidlom „Použité“ zapíšeš, kam sa batéria dostala.",
+      emptyHist:"Tu sa zobrazia vybraté batérie s dobou používania.",
+      pillDead:"Vybitá", pillOk:"Ešte dobrá",
+      installed:"Vložená: {d}, doteraz ", btnEnd:"Vybral som", logEditAria:"Upraviť záznam {device}",
+      addTitle:"Pridať {name}", addAsk:"Koľko kusov pribudlo?", less:"Menej", more:"Viac", qtyAria:"Počet kusov",
+      cancel:"Zrušiť", add:"Pridať",
+      newTitle:"Nový typ batérie", editTitle:"Úprava",
+      newHint:"Zadaj typ a aktuálny počet kusov.",
+      editHint:"Tu môžeš opraviť aj počet kusov, ak sa líši od skutočnosti.",
+      lName:"Názov", phType:"napr. CR2032", lGroup:"Skupina", lNote:"Poznámka (nepovinné)", phNote:"napr. skontrolovať",
+      lQty:"Počet kusov", del:"Odstrániť", save:"Uložiť",
+      delConfirm:"Naozaj chceš odstrániť tento typ: {name}?", saved:"Uložené: {name}", deleted:"Odstránené: {name}",
+      setInfo:"Údaje sa ukladajú iba v tomto prehliadači. Na zálohu a presun na iné zariadenie použi uloženie do súboru.",
+      lThreshold:"Červeno označí, ak je menej ako toto číslo",
+      exportBtn:"Uložiť do súboru", importBtn:"Načítať zo súboru", resetBtn:"Pôvodný stav", done:"Hotovo",
+      importConfirm:"Načítanie prepíše aktuálne údaje. Pokračovať?", loaded:"Načítané: {n} typov",
+      badFile:"Súbor nie je v poriadku. Vyber súbor .json, ktorý uložila táto stránka.",
+      resetConfirm:"Obnoví sa pôvodný zoznam a vymaže sa aj záznam o používaní. Pokračovať?", resetDone:"Obnovený pôvodný stav",
+      useTitle:"Použitie: {name}", useAsk:"Kam si ju dal? Zo záznamu neskôr zistíš, ako dlho vydržala.",
+      lDevice:"Zariadenie", phDevice:"napr. diaľkový ovládač, dverný senzor, požiarny hlásič", lInstDate:"Dátum vloženia",
+      skip:"Len odpočítať", useSubmit:"Zapísať do záznamu",
+      stockOut:"minuli sa", stockLow:"zostáva už len {q} ks, oplatí sa dokúpiť", stockOk:"zostáva {q} ks",
+      endTitle:"{device}: vybral som", lEndDate:"Dátum vybratia", lReason:"Dôvod vybratia",
+      rDead:"Vybitá", rOk:"Ešte bola dobrá, len som ju vybral", endToast:"{device}: {name} vydržala {dur}",
+      logNewTitle:"Batéria, ktorá už je v používaní", logEditTitle:"Úprava záznamu",
+      logNewHint:"Zapíšeš batériu, ktorá je už niekde vložená. Zásoba sa nezmení.",
+      logEditHint:"Úprava ani odstránenie nezmení zásobu.",
+      lBatType:"Typ batérie", phDeviceLog:"napr. požiarny hlásič",
+      lEndOpt:"Dátum vybratia (ak je prázdne, je stále v používaní)",
+      errDates:"Dátum vybratia nemôže byť skôr ako dátum vloženia.",
+      logSaved:"Záznam uložený", logDelConfirm:"Naozaj chceš odstrániť tento záznam ({device}, {name})?",
+      logDeleted:"Záznam odstránený"
+    },
+    en: {
+      title:"Battery inventory",
+      sub:"Subtracts a battery when you use it and logs where it went. Adds stock when you buy more.",
+      settings:"Settings", langAria:"Language",
+      statTotal:"batteries in total", statTypes:"types", statLow:"types below {n}",
+      banner:"{low} types have fewer than {t} left", bannerOnly:"Show only these", bannerAll:"Show all",
+      searchPh:"Search (e.g. AAA, CR2032, LR44)", searchAria:"Search", onlyLow:"Low stock only",
+      g_cyl:"Cylindrical batteries", g_alk:"Alkaline button cells", g_li:"Lithium coin cells",
+      unit:"pcs", tagLow:"Low", tagOut:"Out of stock",
+      use:"− Used", buy:"+ Bought", editAria:"Edit {name}",
+      noMatch:"No matches. Clear the search or the filter.",
+      noItems:"No battery types yet. Add one with the “New type” button.",
+      fab:"+ New type", undo:"Undo",
+      hActive:"In use", hLogNew:"+ Battery already in use", hAvg:"Lifespan by device",
+      hAvgHint:"Based only on batteries recorded as dead.", hHist:"History",
+      thDevice:"Device", thBattery:"Battery", thAvg:"Average lifespan", thCount:"Records",
+      emptyActive:"No entries yet. Use the “Used” button to record where a battery went.",
+      emptyHist:"Removed batteries appear here with how long they lasted.",
+      pillDead:"Dead", pillOk:"Still good",
+      installed:"Installed {d}, so far ", btnEnd:"Took out", logEditAria:"Edit entry {device}",
+      addTitle:"Add {name}", addAsk:"How many did you buy?", less:"Fewer", more:"More", qtyAria:"Quantity",
+      cancel:"Cancel", add:"Add",
+      newTitle:"New battery type", editTitle:"Edit",
+      newHint:"Enter the type and the current quantity.",
+      editHint:"You can also correct the quantity here if it differs from reality.",
+      lName:"Name", phType:"e.g. CR2032", lGroup:"Group", lNote:"Note (optional)", phNote:"e.g. needs checking",
+      lQty:"Quantity", del:"Delete", save:"Save",
+      delConfirm:"Delete this type: {name}?", saved:"Saved: {name}", deleted:"Deleted: {name}",
+      setInfo:"Data is stored only in this browser. To back up or move it to another device, use Save to file.",
+      lThreshold:"Show in red when there are fewer than this",
+      exportBtn:"Save to file", importBtn:"Load from file", resetBtn:"Reset", done:"Done",
+      importConfirm:"Loading will overwrite the current data. Continue?", loaded:"Loaded: {n} types",
+      badFile:"The file is not valid. Choose a .json file saved by this page.",
+      resetConfirm:"This restores the initial list and also deletes the log. Continue?", resetDone:"Reset done",
+      useTitle:"Using {name}", useAsk:"Where did you put it? The log will later show how long it lasted.",
+      lDevice:"Device", phDevice:"e.g. remote control, door sensor, smoke detector", lInstDate:"Date installed",
+      skip:"Subtract only", useSubmit:"Add to log",
+      stockOut:"out of stock", stockLow:"only {q} left, time to buy more", stockOk:"{q} left",
+      endTitle:"{device}: taken out", lEndDate:"Date removed", lReason:"Reason removed",
+      rDead:"Dead", rOk:"Still good, just took it out", endToast:"{device}: {name} lasted {dur}",
+      logNewTitle:"Battery already in use", logEditTitle:"Edit entry",
+      logNewHint:"Record a battery that is already installed somewhere. Stock does not change.",
+      logEditHint:"Editing or deleting does not change the stock.",
+      lBatType:"Battery type", phDeviceLog:"e.g. smoke detector",
+      lEndOpt:"Date removed (leave empty if still in use)",
+      errDates:"The removal date cannot be earlier than the install date.",
+      logSaved:"Entry saved", logDelConfirm:"Delete this log entry ({device}, {name})?",
+      logDeleted:"Entry deleted"
+    }
+  };
+
+  var lang = "en";
+  function detectLang(){
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved && LANGS.indexOf(saved) !== -1) return saved;
+    } catch(e){}
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++){
+      var p = String(list[i] || "").toLowerCase().slice(0, 2);
+      if (LANGS.indexOf(p) !== -1) return p;
+    }
+    return "en";
+  }
+  function t(key, p){
+    var s = (I18N[lang] && I18N[lang][key]);
+    if (s === undefined) s = I18N.en[key];
+    if (s === undefined) s = key;
+    if (p) Object.keys(p).forEach(function(k){ s = s.split("{" + k + "}").join(p[k]); });
+    return s;
+  }
+
+  var MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function fmtDate(s){
+    var p = s.split("-");
+    if (lang === "sk") return (+p[2]) + ". " + (+p[1]) + ". " + p[0];
+    if (lang === "en") return (+p[2]) + " " + MON_EN[+p[1] - 1] + " " + p[0];
+    return p[0] + ". " + p[1] + ". " + p[2] + ".";
+  }
+  function fmtDur(n){
+    if (n < 0) n = 0;
+    var s;
+    if (lang === "sk") s = n + " " + (n === 1 ? "deň" : (n >= 2 && n <= 4 ? "dni" : "dní"));
+    else if (lang === "en") s = n + (n === 1 ? " day" : " days");
+    else s = n + " nap";
+    if (n >= 60){
+      var m = String(Math.round(n / 30.44 * 10) / 10);
+      if (lang !== "en") m = m.replace(".", ",");
+      s += lang === "hu" ? " (kb. " + m + " hónap)" : lang === "sk" ? " (cca " + m + " mes.)" : " (about " + m + " months)";
+    }
+    return s;
+  }
+
+  /* ================= Adatok ================= */
   var STORE_KEY = "elemleltar.v1";
-  var GROUPS = [
-    {id:"cyl", name:"Hengeres elemek"},
-    {id:"alk", name:"Alkáli gombelemek"},
-    {id:"li",  name:"Lítium gombelemek"}
-  ];
+  var GROUPS = [{id:"cyl"}, {id:"alk"}, {id:"li"}];
 
   function uid(){
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
@@ -390,7 +618,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       var q = parseInt(x.qty, 10);
       return {id:id, name:x.name.slice(0,60), group:g, qty:isNaN(q) || q < 0 ? 0 : q, note:typeof x.note === "string" ? x.note.slice(0,80) : ""};
     });
-    var t = parseInt(d.threshold, 10);
+    var th = parseInt(d.threshold, 10);
     var lids = {};
     var log = (Array.isArray(d.log) ? d.log : []).filter(function(x){
       return x && typeof x.name === "string" && typeof x.device === "string" && isDate(x.start);
@@ -405,7 +633,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
         reason:x.reason === "ok" ? "ok" : "dead"
       };
     });
-    return {threshold: isNaN(t) || t < 1 ? 10 : t, items: items, log: log};
+    return {threshold: isNaN(th) || th < 1 ? 10 : th, items: items, log: log};
   }
 
   var state = load();
@@ -413,7 +641,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   var toastTimer = null;
   var filters = {text:"", onlyLow:false};
   var addTarget = null;
-  var editTarget = null; // id or "new"
+  var editTarget = null; // id vagy "new"
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -422,13 +650,6 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function dayNum(s){ var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function daysBetween(a, b){ return Math.round(dayNum(b) - dayNum(a)); }
-  function fmtDate(s){ var p = s.split("-"); return p[0] + ". " + p[1] + ". " + p[2] + "."; }
-  function fmtDur(n){
-    if (n < 0) n = 0;
-    var s = n + " nap";
-    if (n >= 60) s += " (kb. " + String(Math.round(n / 30.44 * 10) / 10).replace(".", ",") + " hónap)";
-    return s;
-  }
   function txt(s){ return document.createTextNode(s); }
 
   function h(tag, attrs, kids){
@@ -444,21 +665,60 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 
   function isLow(it){ return it.qty < state.threshold; }
 
+  /* ================= Nyelv alkalmazása ================= */
+  function applyStatic(){
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function(el){
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".flag"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+    var sel = $("eGroup");
+    var cur = sel.value || "alk";
+    sel.textContent = "";
+    GROUPS.forEach(function(g){
+      var o = document.createElement("option");
+      o.value = g.id;
+      o.textContent = t("g_" + g.id);
+      sel.appendChild(o);
+    });
+    sel.value = cur;
+  }
+  function setLang(code){
+    if (LANGS.indexOf(code) === -1) return;
+    lang = code;
+    try { localStorage.setItem(LANG_KEY, code); } catch(e){}
+    applyStatic();
+    render();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".flag"), function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+
+  /* ================= Megjelenítés ================= */
   function render(){
     var total = 0, low = 0;
     state.items.forEach(function(it){ total += it.qty; if (isLow(it)) low++; });
     $("sTotal").textContent = total;
     $("sTypes").textContent = state.items.length;
     $("sLow").textContent = low;
-    $("sLowLabel").textContent = "típusból kevesebb mint " + state.threshold + " db";
+    $("sLowLabel").textContent = t("statLow", {n: state.threshold});
     $("sLowBox").classList.toggle("alert", low > 0);
 
     var banner = $("banner");
     if (low > 0){
       banner.hidden = false;
       banner.textContent = "";
-      banner.appendChild(h("span", {text: low + " típusból kevesebb mint " + state.threshold + " db van"}));
-      banner.appendChild(h("small", {text: filters.onlyLow ? "Összes mutatása" : "Csak ezek mutatása"}));
+      banner.appendChild(h("span", {text: t("banner", {low: low, t: state.threshold})}));
+      banner.appendChild(h("small", {text: filters.onlyLow ? t("bannerAll") : t("bannerOnly")}));
     } else {
       banner.hidden = true;
     }
@@ -485,18 +745,15 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 
       root.appendChild(h("section", {class:"group"}, [
         h("div", {class:"group-head"}, [
-          h("h2", {text:g.name}),
-          h("span", {text: sum + " db"})
+          h("h2", {text: t("g_" + g.id)}),
+          h("span", {text: sum + " " + t("unit")})
         ]),
         list
       ]));
     });
 
     if (!shown){
-      var msg = state.items.length
-        ? "Nincs találat. Töröld a keresést vagy a szűrőt."
-        : "Még nincs elemtípus. Az „Új típus” gombbal adhatsz hozzá.";
-      root.appendChild(h("div", {class:"empty", text:msg}));
+      root.appendChild(h("div", {class:"empty", text: state.items.length ? t("noMatch") : t("noItems")}));
     }
     renderLog();
   }
@@ -505,30 +762,27 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     var low = isLow(it);
     var pct = Math.max(0, Math.min(100, Math.round(it.qty / Math.max(state.threshold, 1) * 100)));
     var nameBox = h("div", {class:"name"});
-    var strong = h("strong", {text: it.name});
-    nameBox.appendChild(strong);
-    if (low) nameBox.appendChild(h("span", {class:"tag", text: it.qty === 0 ? "Elfogyott" : "Kevés"}));
+    nameBox.appendChild(h("strong", {text: it.name}));
+    if (low) nameBox.appendChild(h("span", {class:"tag", text: it.qty === 0 ? t("tagOut") : t("tagLow")}));
     if (it.note) nameBox.appendChild(h("span", {class:"note", text: it.note}));
 
     var gauge = h("div", {class:"gauge", "aria-hidden":"true"}, [h("i")]);
     gauge.firstChild.style.width = pct + "%";
 
-    var qty = h("div", {class:"qty"}, [h("b", {text: it.qty}), h("small", {text:"db"})]);
+    var qty = h("div", {class:"qty"}, [h("b", {text: it.qty}), h("small", {text: t("unit")})]);
 
-    var use = h("button", {class:"btn use", type:"button", "data-act":"use", "data-id":it.id, text:"− Használtam"});
+    var use = h("button", {class:"btn use", type:"button", "data-act":"use", "data-id":it.id, text: t("use")});
     if (it.qty === 0) use.disabled = true;
-    var buy = h("button", {class:"btn buy", type:"button", "data-act":"add", "data-id":it.id, text:"+ Vásároltam"});
-    var edit = h("button", {class:"btn icon", type:"button", "data-act":"edit", "data-id":it.id, "aria-label": it.name + " szerkesztése", text:"✎"});
+    var buy = h("button", {class:"btn buy", type:"button", "data-act":"add", "data-id":it.id, text: t("buy")});
+    var edit = h("button", {class:"btn icon", type:"button", "data-act":"edit", "data-id":it.id, "aria-label": t("editAria", {name: it.name}), text:"✎"});
 
-    var row = h("li", {class:"row" + (low ? " low" : "")}, [
+    return h("li", {class:"row" + (low ? " low" : "")}, [
       gauge, nameBox, qty,
       h("div", {class:"act"}, [use, buy, edit])
     ]);
-    return row;
   }
 
   function find(id){ return state.items.filter(function(x){ return x.id === id; })[0]; }
-
   function snapshot(){ undoSnapshot = JSON.stringify(state); }
 
   function toast(msg, canUndo){
@@ -537,6 +791,12 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     $("toast").classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ $("toast").classList.remove("show"); }, 6000);
+  }
+  function stockToast(it, lead){
+    var tail = it.qty === 0 ? t("stockOut")
+      : isLow(it) ? t("stockLow", {q: it.qty})
+      : t("stockOk", {q: it.qty});
+    toast((lead ? lead + " " : "") + it.name + ": " + tail, true);
   }
 
   $("toastUndo").addEventListener("click", function(){
@@ -547,7 +807,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     $("toast").classList.remove("show");
   });
 
-  // Gombok a listában
+  // Gombok a készletlistában
   $("groups").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-act]");
     if (!btn) return;
@@ -560,7 +820,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       openUse(it);
     } else if (act === "add"){
       addTarget = it.id;
-      $("addTitle").textContent = it.name + " hozzáadása";
+      $("addTitle").textContent = t("addTitle", {name: it.name});
       $("addQty").value = 1;
       $("dlgAdd").showModal();
       $("addQty").focus();
@@ -570,15 +830,14 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     }
   });
 
-  // Hozzáadás párbeszéd
+  // Hozzáadás
   $("dlgAdd").addEventListener("click", function(e){
-    var t = e.target;
-    if (t.hasAttribute("data-close")) $("dlgAdd").close();
-    if (t.hasAttribute("data-step")){
+    var el = e.target;
+    if (el.hasAttribute("data-step")){
       var v = parseInt($("addQty").value, 10) || 0;
-      $("addQty").value = Math.max(1, v + parseInt(t.getAttribute("data-step"), 10));
+      $("addQty").value = Math.max(1, v + parseInt(el.getAttribute("data-step"), 10));
     }
-    if (t.hasAttribute("data-set")) $("addQty").value = t.getAttribute("data-set");
+    if (el.hasAttribute("data-set")) $("addQty").value = el.getAttribute("data-set");
   });
   $("fAdd").addEventListener("submit", function(e){
     e.preventDefault();
@@ -589,16 +848,16 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     it.qty += n;
     save(); render();
     $("dlgAdd").close();
-    toast(it.name + ": +" + n + " db, most " + it.qty + " db van", true);
+    toast(it.name + ": +" + n + " " + t("unit") + " → " + it.qty + " " + t("unit"), true);
   });
 
-  // Szerkesztés / új
+  // Szerkesztés / új típus
   function openEdit(id){
     editTarget = id;
     var isNew = id === "new";
     var it = isNew ? {name:"", group:"alk", qty:0, note:""} : find(id);
-    $("editTitle").textContent = isNew ? "Új elemtípus" : "Szerkesztés";
-    $("editHint").textContent = isNew ? "Add meg a típust és a jelenlegi darabszámot." : "Itt javíthatod a darabszámot is, ha eltér a valóságtól.";
+    $("editTitle").textContent = isNew ? t("newTitle") : t("editTitle");
+    $("editHint").textContent = isNew ? t("newHint") : t("editHint");
     $("eName").value = it.name;
     $("eGroup").value = it.group;
     $("eNote").value = it.note || "";
@@ -608,9 +867,6 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     $("eName").focus();
   }
   $("btnNew").addEventListener("click", function(){ openEdit("new"); });
-  $("dlgEdit").addEventListener("click", function(e){
-    if (e.target.hasAttribute("data-close")) $("dlgEdit").close();
-  });
   $("fEdit").addEventListener("submit", function(e){
     e.preventDefault();
     var name = $("eName").value.trim();
@@ -626,17 +882,17 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     }
     save(); render();
     $("dlgEdit").close();
-    toast("Mentve: " + name, true);
+    toast(t("saved", {name: name}), true);
   });
   $("eDelete").addEventListener("click", function(){
     var it = find(editTarget);
     if (!it) return;
-    if (!confirm("Biztosan törlöd ezt a típust: " + it.name + "?")) return;
+    if (!confirm(t("delConfirm", {name: it.name}))) return;
     snapshot();
     state.items = state.items.filter(function(x){ return x.id !== it.id; });
     save(); render();
     $("dlgEdit").close();
-    toast("Törölve: " + it.name, true);
+    toast(t("deleted", {name: it.name}), true);
   });
 
   // Szűrők
@@ -650,9 +906,9 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     $("dlgSettings").showModal();
   });
   $("fSettings").addEventListener("submit", function(){
-    var t = parseInt($("sThreshold").value, 10);
-    if (!isNaN(t) && t >= 1 && t !== state.threshold){
-      state.threshold = t;
+    var th = parseInt($("sThreshold").value, 10);
+    if (!isNaN(th) && th >= 1 && th !== state.threshold){
+      state.threshold = th;
       save(); render();
     }
   });
@@ -660,7 +916,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
     var a = document.createElement("a");
     var d = new Date();
-    var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    var stamp = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
     a.href = URL.createObjectURL(blob);
     a.download = "elemleltar-" + stamp + ".json";
     document.body.appendChild(a); a.click(); a.remove();
@@ -675,35 +931,29 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       try {
         var d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.items)) throw new Error("bad");
-        if (!confirm("A betöltés felülírja a jelenlegi adatokat. Folytatod?")) return;
+        if (!confirm(t("importConfirm"))) return;
         snapshot();
         state = sanitize(d);
         save(); render();
         $("dlgSettings").close();
-        toast("Betöltve: " + state.items.length + " típus", true);
+        toast(t("loaded", {n: state.items.length}), true);
       } catch(err){
-        alert("A fájl nem megfelelő. Olyan .json fájlt válassz, amit ez az oldal mentett.");
+        alert(t("badFile"));
       }
       $("fileImport").value = "";
     };
     r.readAsText(f);
   });
   $("btnReset").addEventListener("click", function(){
-    if (!confirm("Visszaáll a kezdeti lista (a fotó alapján felvett darabszámok). Folytatod?")) return;
+    if (!confirm(t("resetConfirm"))) return;
     snapshot();
     state = defaults();
     save(); render();
     $("dlgSettings").close();
-    toast("Alaphelyzetbe állítva", true);
+    toast(t("resetDone"), true);
   });
 
-  // Háttérre kattintással bezárás
-  ["dlgAdd","dlgEdit","dlgSettings"].forEach(function(id){
-    var d = $(id);
-    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
-  });
-
-  // ===== Napló =====
+  /* ================= Napló ================= */
   var useTarget = null, endTarget = null, logTarget = null;
 
   function findLog(id){ return state.log.filter(function(x){ return x.id === id; })[0]; }
@@ -718,34 +968,26 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     });
   }
 
-  function stockToast(it, lead){
-    var tail = it.qty === 0 ? "elfogyott"
-      : isLow(it) ? "már csak " + it.qty + " db van, érdemes venni"
-      : it.qty + " db maradt";
-    toast((lead ? lead + " " : "") + it.name + ": " + tail, true);
-  }
-
-  function logRow(e, t){
+  function logRow(e, tday){
     var isDone = !!e.end;
-    var days = daysBetween(e.start, isDone ? e.end : t);
+    var days = daysBetween(e.start, isDone ? e.end : tday);
     var main = h("div", {class:"main"}, [
       h("strong", {text:e.device}),
       h("span", {text:e.name + (e.qty > 1 ? " × " + e.qty : "")})
     ]);
-    if (isDone) main.appendChild(h("span", {class:"pill" + (e.reason === "dead" ? " dead" : ""), text: e.reason === "dead" ? "Lemerült" : "Még jó volt"}));
+    if (isDone) main.appendChild(h("span", {class:"pill" + (e.reason === "dead" ? " dead" : ""), text: e.reason === "dead" ? t("pillDead") : t("pillOk")}));
 
     var meta = h("div", {class:"meta"});
     if (isDone){
       meta.appendChild(txt(fmtDate(e.start) + " – " + fmtDate(e.end) + ": "));
-      meta.appendChild(h("b", {text:fmtDur(days)}));
     } else {
-      meta.appendChild(txt("Behelyezve: " + fmtDate(e.start) + ", eddig "));
-      meta.appendChild(h("b", {text:fmtDur(days)}));
+      meta.appendChild(txt(t("installed", {d: fmtDate(e.start)})));
     }
+    meta.appendChild(h("b", {text:fmtDur(days)}));
 
     var btns = [];
-    if (!isDone) btns.push(h("button", {class:"btn", type:"button", "data-lact":"end", "data-id":e.id, text:"Kivettem"}));
-    btns.push(h("button", {class:"btn icon", type:"button", "data-lact":"edit", "data-id":e.id, "aria-label":e.device + " bejegyzés szerkesztése", text:"✎"}));
+    if (!isDone) btns.push(h("button", {class:"btn", type:"button", "data-lact":"end", "data-id":e.id, text:t("btnEnd")}));
+    btns.push(h("button", {class:"btn icon", type:"button", "data-lact":"edit", "data-id":e.id, "aria-label":t("logEditAria", {device:e.device}), text:"✎"}));
 
     return h("li", {class:"hrow" + (isDone ? " done" : "")}, [main, h("div", {class:"act"}, btns), meta]);
   }
@@ -757,7 +999,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     fillList("devList", Object.keys(devs).sort());
     fillList("typeList", Object.keys(types).sort());
 
-    var t = today();
+    var tday = today();
     var active = state.log.filter(function(e){ return !e.end; })
       .sort(function(a, b){ return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
     var done = state.log.filter(function(e){ return e.end; })
@@ -765,8 +1007,8 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 
     var al = $("activeList");
     al.textContent = "";
-    if (!active.length) al.appendChild(h("li", {class:"empty", text:"Még nincs bejegyzés. A „Használtam” gombbal rögzítheted, melyik elem hova került."}));
-    active.forEach(function(e){ al.appendChild(logRow(e, t)); });
+    if (!active.length) al.appendChild(h("li", {class:"empty", text:t("emptyActive")}));
+    active.forEach(function(e){ al.appendChild(logRow(e, tday)); });
 
     // Átlagos élettartam eszközönként (csak a lemerült elemekből)
     var groups = {};
@@ -778,7 +1020,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       g.sum += daysBetween(e.start, e.end);
     });
     var rows = Object.keys(groups).map(function(k){ return groups[k]; }).sort(function(a, b){
-      return a.device.localeCompare(b.device, "hu") || a.name.localeCompare(b.name, "hu");
+      return a.device.localeCompare(b.device, lang) || a.name.localeCompare(b.name, lang);
     });
     var box = $("avgBox");
     box.textContent = "";
@@ -792,12 +1034,12 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
           h("td", {text:String(g.n)})
         ]));
       });
-      box.appendChild(h("div", {class:"hsec-head"}, [h("h2", {text:"Élettartam eszközönként"})]));
-      box.appendChild(h("p", {class:"hint", text:"Csak a lemerültként rögzített elemekből számolva."}));
+      box.appendChild(h("div", {class:"hsec-head"}, [h("h2", {text:t("hAvg")})]));
+      box.appendChild(h("p", {class:"hint", text:t("hAvgHint")}));
       box.appendChild(h("div", {class:"tablewrap"}, [
         h("table", {class:"avg"}, [
           h("thead", null, [h("tr", null, [
-            h("th", {text:"Eszköz"}), h("th", {text:"Elem"}), h("th", {text:"Átlagos élettartam"}), h("th", {text:"Mérés"})
+            h("th", {text:t("thDevice")}), h("th", {text:t("thBattery")}), h("th", {text:t("thAvg")}), h("th", {text:t("thCount")})
           ])]),
           tbody
         ])
@@ -806,14 +1048,14 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 
     var hl = $("histList");
     hl.textContent = "";
-    if (!done.length) hl.appendChild(h("li", {class:"empty", text:"Itt jelennek meg a kivett elemek a használati idejükkel."}));
-    done.forEach(function(e){ hl.appendChild(logRow(e, t)); });
+    if (!done.length) hl.appendChild(h("li", {class:"empty", text:t("emptyHist")}));
+    done.forEach(function(e){ hl.appendChild(logRow(e, tday)); });
   }
 
   // Használat: készletből levonás + naplóbejegyzés
   function openUse(it){
     useTarget = it.id;
-    $("useTitle").textContent = it.name + " használata";
+    $("useTitle").textContent = t("useTitle", {name: it.name});
     $("uDevice").value = "";
     $("uDate").value = today();
     $("uQty").value = 1;
@@ -851,8 +1093,8 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   // Kivétel
   function openEnd(entry){
     endTarget = entry.id;
-    $("endTitle").textContent = entry.device + ": kivettem";
-    $("endInfo").textContent = entry.name + (entry.qty > 1 ? " × " + entry.qty : "") + ", behelyezve: " + fmtDate(entry.start);
+    $("endTitle").textContent = t("endTitle", {device: entry.device});
+    $("endInfo").textContent = entry.name + (entry.qty > 1 ? " × " + entry.qty : "") + ", " + fmtDate(entry.start);
     $("endDate").min = entry.start;
     $("endDate").value = today() < entry.start ? entry.start : today();
     $("endReason").value = "dead";
@@ -869,7 +1111,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     entry.reason = $("endReason").value;
     save(); render();
     $("dlgEnd").close();
-    toast(entry.device + ": " + entry.name + " " + fmtDur(daysBetween(entry.start, date)) + " bírta", true);
+    toast(t("endToast", {device: entry.device, name: entry.name, dur: fmtDur(daysBetween(entry.start, date))}), true);
   });
 
   // Naplóbejegyzés szerkesztése / új, már használatban lévő elem
@@ -878,10 +1120,8 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     var isNew = id === "new";
     var e = isNew ? {device:"", name:"", qty:1, start:today(), end:"", reason:"dead"} : findLog(id);
     if (!e) return;
-    $("logTitle").textContent = isNew ? "Már használatban lévő elem" : "Bejegyzés szerkesztése";
-    $("logHint").textContent = isNew
-      ? "Olyan elemet rögzíthetsz, ami már be van téve valahova. A készlet nem változik."
-      : "A módosítás és a törlés nem változtatja a készletet.";
+    $("logTitle").textContent = isNew ? t("logNewTitle") : t("logEditTitle");
+    $("logHint").textContent = isNew ? t("logNewHint") : t("logEditHint");
     $("lDevice").value = e.device;
     $("lName").value = e.name;
     $("lQty").value = e.qty;
@@ -913,7 +1153,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     var end = $("lEnd").value;
     if (!device || !name || isNaN(qty) || qty < 1 || !isDate(start)) return;
     if (end && (!isDate(end) || daysBetween(start, end) < 0)){
-      alert("A kivétel dátuma nem lehet korábbi, mint a behelyezésé.");
+      alert(t("errDates"));
       return;
     }
     snapshot();
@@ -927,31 +1167,34 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     }
     save(); render();
     $("dlgLog").close();
-    toast("Naplóbejegyzés mentve", true);
+    toast(t("logSaved"), true);
   });
   $("lDelete").addEventListener("click", function(){
     var entry = findLog(logTarget);
     if (!entry) return;
-    if (!confirm("Biztosan törlöd ezt a naplóbejegyzést (" + entry.device + ", " + entry.name + ")?")) return;
+    if (!confirm(t("logDelConfirm", {device: entry.device, name: entry.name}))) return;
     snapshot();
     state.log = state.log.filter(function(x){ return x.id !== entry.id; });
     save(); render();
     $("dlgLog").close();
-    toast("Naplóbejegyzés törölve", true);
+    toast(t("logDeleted"), true);
   });
 
-  // Általános bezárás gomb és háttérkattintás az új ablakokhoz
+  // Mégse gombok és háttérkattintás minden ablaknál
   document.addEventListener("click", function(e){
     var b = e.target.closest("[data-close]");
     if (!b) return;
     var d = b.closest("dialog");
     if (d && d.open) d.close();
   });
-  ["dlgUse","dlgEnd","dlgLog"].forEach(function(id){
+  ["dlgAdd","dlgEdit","dlgSettings","dlgUse","dlgEnd","dlgLog"].forEach(function(id){
     var d = $(id);
     d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
   });
 
+  /* ================= Indítás ================= */
+  lang = detectLang();
+  applyStatic();
   render();
 })();
 </script>
