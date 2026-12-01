@@ -28,7 +28,22 @@ body{background:var(--bg);color:var(--ink);line-height:1.45;-webkit-text-size-ad
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-.langbar{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}
+.langbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.flags{display:flex;gap:4px;margin-left:auto}
+.sync{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:99px;
+  padding:6px 12px;font-size:.85rem;font-weight:600;cursor:pointer;min-height:36px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.dot.ok{background:var(--ok)}
+.dot.busy{background:#e0a100}
+.dot.err{background:var(--low)}
+.syncstate{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.errtext{color:var(--low);font-weight:600}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;overflow-wrap:anywhere}
+.fine{font-size:.82rem}
+details{margin:0 0 14px}
+details summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+details ol{padding-left:20px;margin:6px 0 10px;color:var(--muted);font-size:.9rem}
+details a{color:var(--accent);font-weight:600}
 .flag{border:2px solid transparent;border-radius:8px;padding:5px 4px;background:none;cursor:pointer;line-height:0;opacity:.6}
 .flag svg{display:block;width:36px;height:24px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .flag:hover{opacity:1}
@@ -160,7 +175,9 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 <body>
 <div class="wrap">
 
-  <div class="langbar" role="group" id="langbar" data-i18n-aria="langAria">
+  <div class="langbar">
+    <button class="sync" id="syncBadge" type="button"><span class="dot" id="syncDot"></span><span id="syncText"></span></button>
+    <div class="flags" role="group" data-i18n-aria="langAria">
     <button class="flag" type="button" data-lang="hu" aria-label="Magyar" title="Magyar">
       <svg viewBox="0 0 30 20" aria-hidden="true">
         <rect width="30" height="20" fill="#ffffff"/>
@@ -193,6 +210,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
         </g>
       </svg>
     </button>
+    </div>
   </div>
 
   <header class="top">
@@ -358,6 +376,37 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   </form>
 </dialog>
 
+<!-- GitHub szinkron -->
+<dialog id="dlgSync">
+  <form method="dialog" id="fSync">
+    <h3 data-i18n="syncTitle"></h3>
+    <p data-i18n="syncInfo"></p>
+    <p class="mono" id="syncTarget"></p>
+    <div class="syncstate"><span class="dot" id="syncDot2"></span><b id="syncState"></b></div>
+    <p class="errtext" id="syncErr"></p>
+    <label class="field"><span data-i18n="lToken"></span>
+      <input id="syncToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p class="fine" data-i18n="tokenNote"></p>
+    <details>
+      <summary data-i18n="helpSum"></summary>
+      <ol>
+        <li data-i18n="help1"></li>
+        <li data-i18n="help2"></li>
+        <li data-i18n="help3"></li>
+        <li data-i18n="help4"></li>
+      </ol>
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-i18n="helpLink"></a>
+    </details>
+    <div class="dlg-actions">
+      <button class="btn danger spacer" type="button" id="syncClear" data-i18n="tokenClear"></button>
+      <button class="btn ghost" type="button" data-close data-i18n="close"></button>
+      <button class="btn" type="button" id="syncNow" data-i18n="syncNow"></button>
+      <button class="btn primary" type="button" id="syncSave" data-i18n="tokenSave"></button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 (function(){
   "use strict";
@@ -413,7 +462,29 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       lEndOpt:"Kivétel dátuma (üresen hagyva még használatban van)",
       errDates:"A kivétel dátuma nem lehet korábbi, mint a behelyezésé.",
       logSaved:"Naplóbejegyzés mentve", logDelConfirm:"Biztosan törlöd ezt a naplóbejegyzést ({device}, {name})?",
-      logDeleted:"Naplóbejegyzés törölve"
+      logDeleted:"Naplóbejegyzés törölve",
+      syncBadgeOff:"Csak helyi mentés", syncNoToken:"Token kell", syncOk:"Szinkronban",
+      syncPending:"Mentés…", syncSaving:"Mentés…", syncPulling:"Betöltés…", syncErr:"Szinkron hiba",
+      syncTitle:"GitHub szinkron",
+      syncInfo:"Az adatok automatikusan elmentődnek a GitHubra, így minden telefonon ugyanaz a lista látszik.",
+      syncTarget:"Tároló: {repo}, fájl: {path}",
+      lToken:"Hozzáférési token (telefononként egyszer kell)",
+      tokenNote:"A token csak ebben a böngészőben tárolódik, a GitHubra nem kerül fel.",
+      tokenSave:"Mentés és csatlakozás", syncNow:"Szinkronizálás most", tokenClear:"Token törlése", close:"Bezárás",
+      helpSum:"Hogyan szerzek tokent?", helpLink:"Új token létrehozása a GitHubon",
+      help1:"Nyisd meg az alábbi linket, és jelentkezz be.",
+      help2:"Repository access: Only select repositories, és válaszd ki az adattároló repót.",
+      help3:"Permissions → Repository permissions → Contents: Read and write.",
+      help4:"Kattints a Generate token gombra, és a kapott tokent másold be ide.",
+      errAuth:"A token érvénytelen, lejárt, vagy nincs jogosultsága a tárolóhoz.",
+      errRepo:"A tároló nem található, vagy a token nem fér hozzá. Ellenőrizd a config.json fájlt.",
+      errNet:"Nincs kapcsolat. Később újra próbálja.",
+      errRate:"Túl sok kérés a GitHubnál. Később újra próbálja.",
+      errHttp:"GitHub hiba ({code}).",
+      errConflict:"Ütközés: közben máshol is módosult az adat. Próbáld újra.",
+      noCfg:"Nincs beállítva a GitHub tároló. Add meg a config.json fájlban (owner, repo).",
+      syncChoose:"A GitHubon már van mentett adat, de ezen a telefonon is vannak helyi módosítások.\n\nOK: a GitHubról töltsem be (a helyi adatok elvesznek).\nMégse: a telefon adatai írják felül a GitHubot.",
+      syncUpdated:"Frissítve a GitHubról"
     },
     sk: {
       title:"Evidencia batérií",
@@ -462,7 +533,29 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       lEndOpt:"Dátum vybratia (ak je prázdne, je stále v používaní)",
       errDates:"Dátum vybratia nemôže byť skôr ako dátum vloženia.",
       logSaved:"Záznam uložený", logDelConfirm:"Naozaj chceš odstrániť tento záznam ({device}, {name})?",
-      logDeleted:"Záznam odstránený"
+      logDeleted:"Záznam odstránený",
+      syncBadgeOff:"Iba lokálne", syncNoToken:"Treba token", syncOk:"Synchronizované",
+      syncPending:"Ukladá sa…", syncSaving:"Ukladá sa…", syncPulling:"Načítava sa…", syncErr:"Chyba synchronizácie",
+      syncTitle:"Synchronizácia s GitHubom",
+      syncInfo:"Údaje sa automaticky ukladajú na GitHub, takže na každom telefóne uvidíš ten istý zoznam.",
+      syncTarget:"Úložisko: {repo}, súbor: {path}",
+      lToken:"Prístupový token (raz na každom telefóne)",
+      tokenNote:"Token sa ukladá iba v tomto prehliadači, na GitHub sa nenahráva.",
+      tokenSave:"Uložiť a pripojiť", syncNow:"Synchronizovať teraz", tokenClear:"Odstrániť token", close:"Zavrieť",
+      helpSum:"Ako získať token?", helpLink:"Vytvoriť nový token na GitHube",
+      help1:"Otvor odkaz nižšie a prihlás sa.",
+      help2:"Repository access: Only select repositories a vyber úložisko s údajmi.",
+      help3:"Permissions → Repository permissions → Contents: Read and write.",
+      help4:"Klikni na Generate token a získaný token vlož sem.",
+      errAuth:"Token je neplatný, vypršal alebo nemá prístup k úložisku.",
+      errRepo:"Úložisko sa nenašlo alebo token naň nemá prístup. Skontroluj súbor config.json.",
+      errNet:"Žiadne pripojenie. Skúsi to neskôr znova.",
+      errRate:"Príliš veľa požiadaviek na GitHub. Skúsi to neskôr znova.",
+      errHttp:"Chyba GitHubu ({code}).",
+      errConflict:"Konflikt: údaje sa medzitým zmenili inde. Skús to znova.",
+      noCfg:"Úložisko GitHub nie je nastavené. Zadaj ho v súbore config.json (owner, repo).",
+      syncChoose:"Na GitHube už sú uložené údaje, ale aj v tomto telefóne sú lokálne zmeny.\n\nOK: načítať z GitHubu (lokálne údaje sa stratia).\nZrušiť: údaje z telefónu prepíšu GitHub.",
+      syncUpdated:"Aktualizované z GitHubu"
     },
     en: {
       title:"Battery inventory",
@@ -511,7 +604,29 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       lEndOpt:"Date removed (leave empty if still in use)",
       errDates:"The removal date cannot be earlier than the install date.",
       logSaved:"Entry saved", logDelConfirm:"Delete this log entry ({device}, {name})?",
-      logDeleted:"Entry deleted"
+      logDeleted:"Entry deleted",
+      syncBadgeOff:"Local only", syncNoToken:"Token needed", syncOk:"In sync",
+      syncPending:"Saving…", syncSaving:"Saving…", syncPulling:"Loading…", syncErr:"Sync error",
+      syncTitle:"GitHub sync",
+      syncInfo:"Your data is saved to GitHub automatically, so every phone shows the same list.",
+      syncTarget:"Repository: {repo}, file: {path}",
+      lToken:"Access token (once per phone)",
+      tokenNote:"The token is stored only in this browser and is never uploaded to GitHub.",
+      tokenSave:"Save and connect", syncNow:"Sync now", tokenClear:"Remove token", close:"Close",
+      helpSum:"How do I get a token?", helpLink:"Create a new token on GitHub",
+      help1:"Open the link below and sign in.",
+      help2:"Repository access: Only select repositories, then pick the data repository.",
+      help3:"Permissions → Repository permissions → Contents: Read and write.",
+      help4:"Click Generate token and paste the token here.",
+      errAuth:"The token is invalid, expired, or has no access to the repository.",
+      errRepo:"Repository not found, or the token cannot access it. Check config.json.",
+      errNet:"No connection. Will retry later.",
+      errRate:"Too many requests to GitHub. Will retry later.",
+      errHttp:"GitHub error ({code}).",
+      errConflict:"Conflict: the data changed elsewhere in the meantime. Try again.",
+      noCfg:"No GitHub repository configured. Set it in config.json (owner, repo).",
+      syncChoose:"There is already saved data on GitHub, and this phone also has local changes.\n\nOK: load from GitHub (local data will be lost).\nCancel: this phone's data overwrites GitHub.",
+      syncUpdated:"Updated from GitHub"
     }
   };
 
@@ -605,9 +720,14 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     } catch(e){}
     return memoryOnly ? memoryOnly : defaults();
   }
-  function save(){
+  function persist(){
     memoryOnly = state;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function save(){
+    state.updatedAt = new Date().toISOString();
+    persist();
+    scheduleSync();
   }
   function sanitize(d){
     var ids = {};
@@ -633,7 +753,12 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
         reason:x.reason === "ok" ? "ok" : "dead"
       };
     });
-    return {threshold: isNaN(th) || th < 1 ? 10 : th, items: items, log: log};
+    return {
+      threshold: isNaN(th) || th < 1 ? 10 : th,
+      items: items,
+      log: log,
+      updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : ""
+    };
   }
 
   var state = load();
@@ -691,6 +816,7 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
       sel.appendChild(o);
     });
     sel.value = cur;
+    renderSync();
   }
   function setLang(code){
     if (LANGS.indexOf(code) === -1) return;
@@ -1192,10 +1318,248 @@ dialog p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
     d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
   });
 
+  /* ================= GitHub szinkron ================= */
+  var TOKEN_KEY = "elemleltar.ghtoken";
+  var ASKED_KEY = "elemleltar.syncasked";
+  var sync = {cfg:null, token:"", sha:null, status:"ok", err:null, dirty:false, timer:null, chain:Promise.resolve(), lastPull:0};
+  try { sync.token = localStorage.getItem(TOKEN_KEY) || ""; } catch(e){}
+
+  function mkErr(code, extra){ var e = new Error(code); e.code = code; e.extra = extra; return e; }
+  function syncReady(){ return !!(sync.cfg && sync.token); }
+
+  // A config.json mezői: owner, repo, branch, path. Ami üres, azt a GitHub Pages címéből találja ki.
+  function buildCfg(file){
+    file = file && typeof file === "object" ? file : {};
+    var c = {
+      owner: typeof file.owner === "string" ? file.owner.trim() : "",
+      repo: typeof file.repo === "string" ? file.repo.trim() : "",
+      branch: typeof file.branch === "string" && file.branch.trim() ? file.branch.trim() : "main",
+      path: typeof file.path === "string" && file.path.trim() ? file.path.trim().replace(/^\/+/, "") : "elemleltar.json"
+    };
+    if (/\.github\.io$/i.test(location.hostname)){
+      var owner = location.hostname.split(".")[0];
+      if (!c.owner) c.owner = owner;
+      if (!c.repo){
+        var seg = location.pathname.split("/")[1] || "";
+        c.repo = seg && !/\.html?$/i.test(seg) ? seg : owner + ".github.io";
+      }
+    }
+    return c.owner && c.repo ? c : null;
+  }
+
+  function apiUrl(){
+    var c = sync.cfg;
+    return "https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo) +
+      "/contents/" + c.path.split("/").map(encodeURIComponent).join("/");
+  }
+  function apiHeaders(json){
+    var hd = {"Accept":"application/vnd.github+json", "Authorization":"Bearer " + sync.token, "X-GitHub-Api-Version":"2022-11-28"};
+    if (json) hd["Content-Type"] = "application/json";
+    return hd;
+  }
+  function failFor(r){
+    if (r.status === 401) return mkErr("auth");
+    if (r.status === 403) return r.headers.get("x-ratelimit-remaining") === "0" ? mkErr("rate") : mkErr("auth");
+    if (r.status === 404) return mkErr("repo");
+    return mkErr("http", r.status);
+  }
+  function toB64(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function fromB64(b64){
+    var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function netWrap(p){ return p.catch(function(e){ throw e && e.code ? e : mkErr("net"); }); }
+
+  function ghGet(){
+    return netWrap(fetch(apiUrl() + "?ref=" + encodeURIComponent(sync.cfg.branch), {headers: apiHeaders(false), cache:"no-store"}).then(function(r){
+      if (r.status === 404) return {missing:true};
+      if (!r.ok) throw failFor(r);
+      return r.json().then(function(j){
+        var data;
+        try { data = JSON.parse(fromB64(j.content)); } catch(e){ throw mkErr("http", "json"); }
+        return {sha:j.sha, data:data};
+      });
+    }));
+  }
+  function ghPut(keepalive){
+    var body = {message:"Elemleltar " + state.updatedAt, content: toB64(JSON.stringify(state, null, 2)), branch: sync.cfg.branch};
+    if (sync.sha) body.sha = sync.sha;
+    var json = JSON.stringify(body);
+    var opts = {method:"PUT", headers: apiHeaders(true), body: json, cache:"no-store"};
+    if (keepalive && json.length < 60000) opts.keepalive = true;
+    return netWrap(fetch(apiUrl(), opts).then(function(r){
+      if (r.status === 409 || r.status === 422) return "conflict";
+      if (!r.ok) throw failFor(r);
+      return r.json().then(function(j){
+        if (j && j.content && j.content.sha) sync.sha = j.content.sha;
+        return "ok";
+      });
+    }));
+  }
+
+  function syncState(){
+    if (!sync.cfg) return "off";
+    if (!sync.token) return "notoken";
+    return sync.status;
+  }
+  function errText(e){
+    if (!e) return "";
+    var map = {auth:"errAuth", repo:"errRepo", net:"errNet", rate:"errRate", conflict:"errConflict"};
+    if (e.code === "http") return t("errHttp", {code: e.extra});
+    return t(map[e.code] || "errHttp", {code: e.code});
+  }
+  function renderSync(){
+    var st = syncState();
+    var cls = "dot" + (st === "ok" ? " ok" : (st === "pending" || st === "saving" || st === "pulling") ? " busy" : st === "error" ? " err" : "");
+    var label = {off:"syncBadgeOff", notoken:"syncNoToken", ok:"syncOk", pending:"syncPending", saving:"syncSaving", pulling:"syncPulling", error:"syncErr"}[st];
+    $("syncDot").className = cls;
+    $("syncText").textContent = t(label);
+    $("syncDot2").className = cls;
+    $("syncState").textContent = t(label);
+    $("syncErr").textContent = st === "error" ? errText(sync.err) : (!sync.cfg ? t("noCfg") : "");
+    $("syncTarget").textContent = sync.cfg ? t("syncTarget", {repo: sync.cfg.owner + "/" + sync.cfg.repo, path: sync.cfg.path}) : "";
+  }
+  function setStatus(kind, err){
+    sync.status = kind;
+    sync.err = err || null;
+    renderSync();
+  }
+
+  function enqueue(fn){ sync.chain = sync.chain.then(fn).catch(function(){}); return sync.chain; }
+
+  function scheduleSync(){
+    if (!syncReady()) return;
+    sync.dirty = true;
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(function(){ sync.timer = null; enqueue(function(){ return doPush(false); }); }, 1500);
+    if (sync.status !== "saving" && sync.status !== "pulling") setStatus("pending");
+  }
+
+  function doPush(keepalive){
+    if (!syncReady()) return Promise.resolve();
+    if (!state.updatedAt){ state.updatedAt = new Date().toISOString(); persist(); }
+    sync.dirty = false;
+    setStatus("saving");
+    var tries = 0;
+    function attempt(){
+      return ghPut(keepalive).then(function(res){
+        if (res === "conflict"){
+          if (tries++ >= 2) throw mkErr("conflict");
+          return ghGet().then(function(g){ sync.sha = g.missing ? null : g.sha; return attempt(); });
+        }
+      });
+    }
+    return attempt().then(function(){
+      setStatus(sync.dirty ? "pending" : "ok");
+    }).catch(function(e){
+      sync.dirty = true;
+      setStatus("error", e);
+    });
+  }
+
+  function adopt(remote){
+    state = remote;
+    persist();
+    render();
+    setStatus("ok");
+    toast(t("syncUpdated"), false);
+  }
+
+  // Letöltés a GitHubról: az újabb adat nyer (updatedAt alapján)
+  function doPull(){
+    if (!syncReady()) return Promise.resolve();
+    if (sync.dirty && sync.timer) return Promise.resolve(); // mentésre váró helyi módosítás: a mentés viszi tovább
+    setStatus("pulling");
+    return ghGet().then(function(g){
+      sync.lastPull = Date.now();
+      if (g.missing){ sync.sha = null; return doPush(false); }
+      sync.sha = g.sha;
+      var remote = sanitize(g.data);
+      var ru = remote.updatedAt || "", lu = state.updatedAt || "";
+      if (ru === lu){ setStatus("ok"); return; }
+      if (lu === ""){
+        if (isPristine(state)) return adopt(remote);
+        if (confirm(t("syncChoose"))) return adopt(remote);
+        return doPush(false);
+      }
+      if (ru > lu) return adopt(remote);
+      return doPush(false);
+    }).catch(function(e){ setStatus("error", e); });
+  }
+
+  function sig(s){
+    return s.items.map(function(i){ return i.name + ":" + i.qty + ":" + i.group; }).sort().join("|") + "#" + s.threshold + "#" + s.log.length;
+  }
+  function isPristine(s){ return sig(s) === sig(defaults()); }
+
+  function openSync(){
+    $("syncToken").value = "";
+    $("syncToken").placeholder = sync.token ? "••••••••••••" : "github_pat_…";
+    renderSync();
+    $("dlgSync").showModal();
+  }
+  $("syncBadge").addEventListener("click", openSync);
+  $("syncSave").addEventListener("click", function(){
+    var v = $("syncToken").value.trim();
+    if (!v || !sync.cfg) return;
+    sync.token = v;
+    try { localStorage.setItem(TOKEN_KEY, v); } catch(e){}
+    $("syncToken").value = "";
+    $("syncToken").placeholder = "••••••••••••";
+    setStatus("pulling");
+    enqueue(doPull);
+  });
+  $("syncNow").addEventListener("click", function(){
+    if (syncReady()) enqueue(doPull);
+  });
+  $("syncClear").addEventListener("click", function(){
+    sync.token = "";
+    clearTimeout(sync.timer); sync.timer = null; sync.dirty = false;
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("syncToken").placeholder = "github_pat_…";
+    renderSync();
+  });
+  $("dlgSync").addEventListener("click", function(e){ if (e.target === $("dlgSync")) $("dlgSync").close(); });
+
+  document.addEventListener("visibilitychange", function(){
+    if (!syncReady()) return;
+    if (document.visibilityState === "hidden"){
+      if (sync.timer){
+        clearTimeout(sync.timer); sync.timer = null;
+        enqueue(function(){ return doPush(true); });
+      }
+    } else if (Date.now() - sync.lastPull > 5000){
+      enqueue(doPull);
+    }
+  });
+  window.addEventListener("online", function(){ if (syncReady()) enqueue(doPull); });
+
+  function startSync(){
+    fetch("config.json", {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : {}; })
+      .catch(function(){ return {}; })
+      .then(function(file){
+        sync.cfg = buildCfg(file);
+        renderSync();
+        if (sync.cfg && !sync.token){
+          var asked = false;
+          try { asked = !!localStorage.getItem(ASKED_KEY); localStorage.setItem(ASKED_KEY, "1"); } catch(e){}
+          if (!asked) openSync();
+        }
+        if (syncReady()) enqueue(doPull);
+      });
+  }
+
   /* ================= Indítás ================= */
   lang = detectLang();
   applyStatic();
   render();
+  startSync();
 })();
 </script>
 </body>
